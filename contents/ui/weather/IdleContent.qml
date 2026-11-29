@@ -138,7 +138,7 @@ Item {
             anchors.baseline: timeBase.top
             text: Qt.formatTime(idle.now, Qt.locale(), Locale.ShortFormat)
             color: timeHover.hovered ? "#ffffff" : "#e1e2e8"
-            font.pixelSize: 16
+            font.pixelSize: 14
             font.weight: Font.Medium
             font.features: { "tnum": 1 }
         }
@@ -158,7 +158,7 @@ Item {
         anchors.rightMargin: idle.sideMargin - 6
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: tempLabel.implicitWidth + 29 + 12
+        width: tempLabel.implicitWidth + 25 + 12
 
         Item {
             id: tempBase
@@ -176,14 +176,14 @@ Item {
             textFormat: Text.RichText
             text: idle.weather ? "<span style='color:" + (weatherHover.hovered ? "#ffffff" : "#e1e2e8") + "'>" + idle.weather.temperature.value + "\u2009</span><span style='font-size:10px; color:#9a9ca6'>" + idle.weather.temperature.unit + "</span>" : "--\u2009°C"
             color: "#ffffff"
-            font.pixelSize: 15
+            font.pixelSize: 13
             font.weight: Font.DemiBold
             font.features: { "tnum": 1 }
         }
 
         WeatherIcon {
-            width: 26
-            height: 26
+            width: 22
+            height: 22
             opacity: 1
             anchors.right: tempLabel.left
             anchors.rightMargin: 3
