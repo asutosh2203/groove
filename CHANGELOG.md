@@ -4,6 +4,8 @@ All notable user-facing changes should be documented here.
 
 ## Unreleased
 
+- Notifications: a notification body made of a very long run of `<` no longer stalls the island's text cleaning (the body is clipped before it is processed). A very long notification body can still freeze Plasma's own notification popup; that is a Plasma issue.
+
 ## 0.4.0-alpha
 
 Work since 0.3.2 (the last upstream release) on the Kove fork. The first Kove release, an alpha.

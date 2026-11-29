@@ -37,3 +37,16 @@ test('truncate is safe for emoji and accented text', () => {
     assert.equal(text.truncate('hello', 1), '…');
     assert.equal(text.truncate('hello', 0), '…');
 });
+
+test('clip bounds the input and never splits a surrogate pair', () => {
+    assert.equal(text.clip('hello', 10), 'hello');
+    assert.equal(text.clip('hello', 3), 'hel');
+    assert.equal(text.clip('a😀b', 2), 'a');
+    assert.equal(text.clip('a😀b', 3), 'a😀');
+});
+
+test('a clipped run of "<" is cleaned quickly', () => {
+    const started = Date.now();
+    text.truncate(text.plainText(text.clip('<'.repeat(100000), 4000)), 240);
+    assert.ok(Date.now() - started < 100);
+});

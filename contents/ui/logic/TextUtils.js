@@ -70,3 +70,12 @@ function truncate(text, limit) {
 
     return characters.slice(0, maximum - 1).join("").replace(/\s+$/, "") + "…";
 }
+
+// Cuts to at most `limit` UTF-16 units without splitting a surrogate pair; bounds the cost of the regexes in plainText.
+function clip(text, limit) {
+    const string = String(text || "");
+    if (string.length <= limit)
+        return string;
+    const last = string.charCodeAt(limit - 1);
+    return string.slice(0, last >= 0xD800 && last <= 0xDBFF ? limit - 1 : limit);
+}
