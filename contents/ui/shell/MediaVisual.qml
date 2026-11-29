@@ -11,7 +11,7 @@ MaskedArtwork {
     // D-68: the Pill's artwork is a disc; the held angle lives in the media service, so a view recreated after a
     // notification resumes where it stopped.
     readonly property bool disc: !self.app.notchShape && self.hasArtwork && self.app.media.kind === "music"
-    readonly property string trackKey: self.app.media.hasPlayer ? [self.app.media.player.key, self.app.media.player.track, self.app.media.player.artist].join("|") : ""
+    readonly property string trackKey: self.app.media.player ? [self.app.media.player.key, self.app.media.player.track, self.app.media.player.artist].join("|") : ""
     readonly property bool spinning: Disc.spinWanted({ "pill": !self.app.notchShape, "playing": self.playing, "artworkReady": self.hasArtwork, "kind": self.app.media.kind, "panelHidden": self.app.panelHidden, "reduceMotion": self.app.reduceMotion })
 
     function sync() {
