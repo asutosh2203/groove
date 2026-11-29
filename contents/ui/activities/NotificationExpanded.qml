@@ -33,7 +33,7 @@ Item {
             return i18n("now");
         if (minutes < 60)
             return i18n("%1m ago", minutes);
-        return ClockFormat.localTime(createdMs, app.timeFormat, Qt.formatTime(new Date(createdMs), Qt.locale(), Locale.ShortFormat), Qt.locale().amText, Qt.locale().pmText);
+        return ClockFormat.localTime(createdMs, app ? app.timeFormat : "system", Qt.formatTime(new Date(createdMs), Qt.locale(), Locale.ShortFormat), Qt.locale().amText, Qt.locale().pmText);
     }
     onCreatedMsChanged: nowMs = Date.now()
 

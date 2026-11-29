@@ -4,7 +4,7 @@ All notable user-facing changes should be documented here.
 
 ## Unreleased
 
-- Settings: a new Time format option (System default, 12-hour, 24-hour) applies to the idle face, notification times and the clock, weather and Pomodoro widgets. A widget with its own explicit time format keeps it.
+- Settings: a new Time format option (System default, 12-hour, 24-hour) applies to the idle face, notification times and the clock, weather, Pomodoro and Claude Code widgets. A widget with its own explicit time format keeps it.
 - Idle face: the time, temperature and weather icon are a little smaller (14, 13 and 22 px), so the idle face changes less when media or a notification takes over.
 - Notifications and jobs: text made of a very long run of unterminated markup (bodies, titles, app names, job fields) no longer stalls the island's text cleaning; it is bounded to 4000 characters before it is cleaned. A very long notification body can still freeze Plasma's own notification popup; that is a Plasma issue.
 - Media: the expanded media view and the compact artwork no longer log errors when the player closes while they are showing.
