@@ -4,6 +4,8 @@ All notable user-facing changes should be documented here.
 
 ## Unreleased
 
+- Notifications and jobs: text made of a very long run of unterminated markup (bodies, titles, app names, job fields) no longer stalls the island's text cleaning; it is bounded to 4000 characters before it is cleaned. A very long notification body can still freeze Plasma's own notification popup; that is a Plasma issue.
+
 ## 0.4.0-alpha
 
 Work since 0.3.2 (the last upstream release) on the Kove fork. The first Kove release, an alpha.

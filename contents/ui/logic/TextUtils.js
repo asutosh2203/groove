@@ -37,12 +37,15 @@ function decodeEntities(text) {
         .replace(/&amp;/gi, "&");
 }
 
+// D-71: the tag regexes cost O(n^2) on a long run of "<", so every caller (bodies, titles, names, jobs) gets bounded input.
+const MAX_INPUT = 4000;
+
 function plainText(text) {
-    const withoutTags = String(text || "")
+    const withoutTags = clip(text, MAX_INPUT)
         .replace(/<br\s*\/?\s*>/gi, "\n")
         .replace(/<\/(p|div|li)\s*>/gi, "\n")
-        .replace(/<li(?:\s[^>]*)?>/gi, "• ")
-        .replace(/<[^>]*>/g, "");
+        .replace(/<li(?:\s[^<>]*)?>/gi, "• ")
+        .replace(/<[^<>]*>/g, "");
 
     return decodeEntities(withoutTags)
         .replace(/\r\n?/g, "\n")
@@ -69,4 +72,13 @@ function truncate(text, limit) {
         return "…";
 
     return characters.slice(0, maximum - 1).join("").replace(/\s+$/, "") + "…";
+}
+
+// Cuts to at most `limit` UTF-16 units without splitting a surrogate pair.
+function clip(text, limit) {
+    const string = String(text || "");
+    if (string.length <= limit)
+        return string;
+    const last = string.charCodeAt(limit - 1);
+    return string.slice(0, last >= 0xD800 && last <= 0xDBFF ? limit - 1 : limit);
 }

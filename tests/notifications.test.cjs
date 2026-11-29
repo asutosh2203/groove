@@ -188,3 +188,12 @@ test('entriesToLookUp asks once for each unanswered desktop entry and never for 
     assert.deepEqual(out(['a', 'b'], { a: { display: true } }), ['b']);
     assert.deepEqual(out([], {}), []);
 });
+
+test('a title or app name made of unterminated markup is cleaned quickly (D-71)', () => {
+    for (const input of ['<'.repeat(100000), '<li '.repeat(25000), '<br '.repeat(25000)]) {
+        const started = Date.now();
+        N.title(input, 'App');
+        N.appName(input, input, 'Notification');
+        assert.ok(Date.now() - started < 500);
+    }
+});
