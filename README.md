@@ -82,7 +82,8 @@ It is optional and lives in the repository, not in the widget package. **Setup i
 2. From a clone of this repository, run `./integrations/claude-code/install.sh --merge`. It copies a few scripts to `~/.local/share/kove/claude-code/` and adds hooks to `~/.claude/settings.json` after backing it up. Leave out `--merge` to print the hooks instead.
 3. Start a new Claude Code session (running sessions do not pick up new hooks).
 4. Optional, for the plan-usage widget: run `./integrations/claude-code/install.sh --statusline`. It keeps your own status line and runs it unchanged.
- Details, limits (tmux, Flatpak) and uninstall: [integrations/claude-code/README.md](integrations/claude-code/README.md).
+
+Details, limits (tmux, Flatpak) and uninstall: [integrations/claude-code/README.md](integrations/claude-code/README.md).
 
 ## Install
 

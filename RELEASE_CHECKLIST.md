@@ -75,8 +75,8 @@ Use this before publishing a new GitHub release or KDE Store update.
    ```
 
    CI builds the `.plasmoid` (the asset is `kove-0.4.0-alpha.plasmoid`), validates the version, and publishes the GitHub release.
-   A tag with a suffix is marked as a prerelease. GitHub's generated release body is replaced by hand with the text of
-   `docs/RELEASE-0.4.0-alpha.md`.
+   A tag with a suffix is marked as a prerelease. GitHub's generated release body is replaced by hand with the prepared release text
+   (a local draft, `docs/RELEASE-0.4.0-alpha.md`, kept out of git until the numbers are final; have it ready before you tag).
 
 9. **KDE Store listing.** Create or update the Kove entry (a new entry with its own plugin ID, D-66, not the upstream
    "Dynamic Island" listing). Check and fill in:
