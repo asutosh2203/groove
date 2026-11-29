@@ -152,7 +152,7 @@ Item {
                     implicitWidth: 34
                     // No hover tooltip; screen readers still get the name.
                     Accessible.name: i18n("Previous")
-                    enabled: musicPage.app.media.player && musicPage.app.media.player.canGoPrevious
+                    enabled: !!(musicPage.app.media.player && musicPage.app.media.player.canGoPrevious)
                     onClicked: musicPage.app.media.previous()
                 }
 
@@ -162,7 +162,7 @@ Item {
                     glyphSize: T.iconTransportPrimary
                     implicitWidth: 40
                     Accessible.name: musicPage.playing ? i18n("Pause") : i18n("Play")
-                    enabled: musicPage.app.media.player && (musicPage.app.media.player.canPlay || musicPage.app.media.player.canPause)
+                    enabled: !!(musicPage.app.media.player && (musicPage.app.media.player.canPlay || musicPage.app.media.player.canPause))
                     onClicked: musicPage.app.media.playPause()
                 }
 
@@ -173,7 +173,7 @@ Item {
                     glyphSize: T.iconTransport
                     implicitWidth: 34
                     Accessible.name: i18n("Next")
-                    enabled: musicPage.app.media.player && musicPage.app.media.player.canGoNext
+                    enabled: !!(musicPage.app.media.player && musicPage.app.media.player.canGoNext)
                     onClicked: musicPage.app.media.next()
                 }
 

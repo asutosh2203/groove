@@ -40,7 +40,7 @@ Item {
         when: windowShown
 
         function test_vanish_keeps_views_alive() {
-            failOnWarning(/TypeError/);
+            failOnWarning(/TypeError|Unable to assign/);
             compare(music.hasPlayer, true);
             media.player = null; // hasPlayer is still true here
             media.hasPlayer = false;
