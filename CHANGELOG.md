@@ -21,6 +21,10 @@ Work since 0.3.2 (the last upstream release) on the Kove fork. The first Kove re
 - **Media:** elapsed time (also when a browser gives no track length), better player choice, remote cover art cached on disk, and YouTube hover previews no longer pop up.
 - **Control Center:** a cursor glow on expanded surfaces (switchable), edge fades on scrolling content, and the Light/Dark tile replaced by "Theme settings", which only opens Global Theme settings.
 - **Performance:** decorative animation runs on one shared 8 fps clock and pauses under a fullscreen window; the idle face's animated weather icon costs about 0.3–0.45% of one core above a static idle. Measurements are in `docs/PERFORMANCE.md`.
+- **Kove's own banner:** the README banner is drawn for Kove, not inherited from upstream.
+- **Security and robustness:** text that comes from outside (notifications, track and artist names, job and Claude Code fields) is shown as plain text, never rich text; a weather request that never answers is ended after 15 seconds and retried; the Claude Code socket and state live in the per-user runtime directory only; a launcher id must start with a letter or digit; widget, page and span ids in saved presets that match object member names are ignored.
+- **Media:** a browser with no artwork shows the video glyph instead of the music note; the Pill disc still follows what is playing, so browser music with real art keeps turning.
+- **Known limits of this alpha:** English only (more languages are upcoming); not tested on hybrid-GPU laptops (hotfixes if needed); developed on Plasma 6.8 under Wayland.
 
 ## 0.3.2
 
