@@ -3,8 +3,15 @@
 Use this before publishing a new GitHub release or KDE Store update.
 
 **Before the first public Kove release** also finish the items under "Before the first public release" in
-[docs/ROADMAP.md](docs/ROADMAP.md): the new plugin ID, name and URLs in `metadata.json` (D-66), the manifest i18n pipeline,
-and the hybrid-laptop GPU power check.
+[docs/ROADMAP.md](docs/ROADMAP.md) (feature freeze, D-70):
+
+- Tag `v0.4.0-alpha` (the version `0.4.0` and the app icon are done).
+- English only for this release; the README and ROADMAP mark more languages as upcoming. The manifest i18n pipeline is for translations, not for this release.
+- Hybrid-laptop GPU power check: deferred. The README and the release notes say "not tested on hybrid laptops; hotfixes if needed".
+- Store screenshots: varied, in both Notch and Pill (idle face, media, a notification, deck pages, Control Center, the tour), taken on a clean desktop with a neutral hostname (the Control Center's user card shows the real one).
+- A clean-profile first-run test of the packaged `.plasmoid` (not the dev install): the welcome tour, Weather's empty state, and adding Kove from the widget picker.
+- The About-page icon check (needs Plasma 6.7 or newer; the Widget Explorer shows it on 6.8.3).
+- State in the release notes anything in the "Not measured" list of `docs/PERFORMANCE.md` that is still unmeasured.
 
 1. Bump `KPlugin.Version` in `metadata.json`.
 2. Move the `CHANGELOG.md` "Unreleased" entries into a section for that version.
@@ -63,12 +70,13 @@ and the hybrid-laptop GPU power check.
    version check accepts):
 
    ```bash
-   git tag v0.3.2-alpha
-   git push origin v0.3.2-alpha
+   git tag v0.4.0-alpha
+   git push origin v0.4.0-alpha
    ```
 
-   CI builds the `.plasmoid`, validates the version, and publishes the GitHub release. A tag with a suffix is marked as a
-   prerelease.
+   CI builds the `.plasmoid` (the asset is `kove-0.4.0-alpha.plasmoid`), validates the version, and publishes the GitHub release.
+   A tag with a suffix is marked as a prerelease. GitHub's generated release body is replaced by hand with the prepared release text
+   (a local draft, `docs/RELEASE-0.4.0-alpha.md`, kept out of git until the numbers are final; have it ready before you tag).
 
 9. **KDE Store listing.** Create or update the Kove entry (a new entry with its own plugin ID, D-66, not the upstream
    "Dynamic Island" listing). Check and fill in:

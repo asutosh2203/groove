@@ -2,6 +2,8 @@
 
 One workflow (`.github/workflows/ci.yml`), one job, run inside a pinned Arch Linux container (D-36). It runs on every
 push to `main`, every pull request and every `v*` tag; a tag also publishes a release after the checks pass.
+The release asset is named from the tag, not from `metadata.json`: tag `v0.4.0-alpha` gives `kove-0.4.0-alpha.plasmoid`
+(`scripts/package.sh <version>`), and `generate_release_notes` writes the release body, which the maintainer replaces by hand.
 
 ## What it checks
 

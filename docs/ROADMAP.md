@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 26 November 2026 (everything below up to L3 is merged into `main`). Decisions referenced as D-xx live in [DECISIONS.md](DECISIONS.md).
+Last updated: 27 November 2026 (everything below is merged into `main`; the feature freeze, D-70, is in force). Decisions referenced as D-xx live in [DECISIONS.md](DECISIONS.md).
 
 ## Done
 | Milestone | Scope | Commit |
@@ -36,19 +36,23 @@ Last updated: 26 November 2026 (everything below up to L3 is merged into `main`)
 | L2 | Pomodoro widget: `timer` service, 1x1, 2x1 and 4x1 views, Live tile, closed-capsule rank, phase-end pop-in, Do Not Disturb during focus, Kove pop-ins respect DND, form rework and enum labels (D-64). Timers are in memory only (persisting them is in Ideas). Merged as PR #7 | `4bdf9f6` |
 | Media | Elapsed time, seeks, live streams and the polling gate (D-63). Merged as PR #8 | `86039a4` |
 | L3 | System Monitor widget: `sysmon` hub on KDE's sensor framework, two-minute history, 1 s visible and 5 s hidden cadence, off while locked, 1x1, 2x1 and 4x1, hot level with hysteresis, tinted smoothed sparkline, enum picker page for every enum, optional hot alerts, contract's `spans` field key and option availability (D-65). Merged as PR #9 | `ccb4480` |
-| Tour | First-run welcome tour: a Wide Welcome page with a five-card stepper (Skip, Back, Next, Done), shown once per tour version (`tourVersion`), replayable from the widget settings; opt-in "Essentials" example page built from the editor's own steps (D-69) | this branch |
-| Disc | Pill disc spin: the compact artwork turns while music plays (10 deg/s on the shared 8 fps clock), held angle in a media-service state object, ring hub; variants A to F10 measured, D and E rejected on cost (D-68) | this branch |
+| Tour | First-run welcome tour: a Wide Welcome page with a five-card stepper (Skip, Back, Next, Done), shown once per tour version (`tourVersion`), replayable from the widget settings; opt-in "Essentials" example page built from the editor's own steps (D-69) | `359e4f6` |
+| Disc | Pill disc spin: the compact artwork turns while music plays (10 deg/s on the shared 8 fps clock), held angle in a media-service state object, ring hub; variants A to F10 measured, D and E rejected on cost (D-68) | `cd720e6` |
 
 CC6 (notification list density/scrolling) was dropped.
 
 ## Now
+- **Feature freeze (D-70):** release prep, bug fixes found by the release checks, and docs only. No new features.
 - Release prep: see "Before the first public release" below.
 - Follow-ups of the finished deck and widget work (the milestones themselves are in the Done table):
   - D3 is a first pass to live with: use the editor for a few days, then refine. The one starter page is the tour's opt-in "Essentials" (D-69).
   - Possible later for the editor: right-click a preset page to edit that preset (a shortcut; the capsule stays symmetric,
     D-51); a catalogue search; keyboard reordering; an `app` field type when a widget needs it.
+  - Tour (D-69), checked live by Asutosh: Notch, the example page, Done and Skip, the retake button, and (since 27 Nov) the Control Center retake button's look,
+    Weather's empty state (two dashes), the fourth card's copy, the reply shelf's hover behavior and the tooltips after the plain-text change. Nothing on this list is left unchecked.
   - L3 not verified live: the middle of the 300 ms tint fade, the sustain reset on dropping below the exit threshold, a lock of over
-    a minute while hot, and the picker with a real pointer beyond what was tried. L2's "not verified live" list was never closed out.
+    a minute while hot, and the picker with a real pointer beyond what was tried. L2's "not verified live" list was never closed out;
+    the night run of 28 to 29 Nov measured the Pomodoro's CPU with windows maximized over the panel (`docs/PERFORMANCE.md`), which is not the visible-capsule cost.
   - 2 to 4 option enums (weather units and detail, clock time format) now use the picker too; the one-line switch back to
     segmented is `FormModel.controlFor`.
 
@@ -74,17 +78,23 @@ Found while moving code in Q2; behaviour was kept during the moves, then fixed o
    - Lint warnings: the per-file baseline (`.github/qmllint-baseline.txt`) sums to 454, almost all in the Control Center
      tiles and a few views (a local qmllint currently counts 478, see `docs/CI.md`); move their translated text into
      `Strings.qml` the way `main.qml` did and give the views required properties, then lower the baselines.
-   - Performance follow-ups (see `docs/PERFORMANCE.md`): the Control Center while open is measured (0.97%, see the Q2 section); the expanded media popup is re-measured (G1); still to re-measure: the notification popup, Pill mode; the "idle for 5 minutes"
+   - Performance follow-ups (see `docs/PERFORMANCE.md`): the Control Center while open is measured (0.97%, see the Q2 section); the expanded media popup is re-measured (G1); still to re-measure: a steady-state notification popup; the "idle for 5 minutes"
      pause once an event-driven idle source exists for QML; `IslandButton` Canvas glyph repaints.
    - Not covered by tests yet: the click versus double-click discrimination (it lives in `IslandCompact` and `main.qml`'s
      click timer) and weather caching.
 
 ## Before the first public release
-- **Naming (D-66, D-67): renamed to Kove** (plugin ID `io.github.asutosh2203.kove`, name, URLs, authors, panel preset, release file name). Left for release time: the version number. The icon is done: `contents/icon.svg`, referenced as `"Icon": "/icon.svg"` in `metadata.json` (a path inside `contents/`; seen working in the Widget Explorer on Plasma 6.8.3, and the About page needs Plasma 6.7 or newer).
-- **KDE Store listing** as an explicit release step: description, screenshots and categories (also in `RELEASE_CHECKLIST.md`).
-- **Manifest i18n pipeline** (see Backlog): export the widget manifests' translatable text to the catalogue and back.
-- **Hybrid-laptop check:** with the GPU sensors subscribed, confirm the discrete GPU still runtime-suspends in offload mode.
+The decisions are in D-70 (feature freeze); the steps are also in `RELEASE_CHECKLIST.md`.
+- **Naming (D-66, D-67): renamed to Kove** (plugin ID `io.github.asutosh2203.kove`, name, URLs, authors, panel preset, release file name).
+- **Version:** `0.4.0` is in `metadata.json`; the tag is `v0.4.0-alpha` (alpha stays; it is the only suffix the release workflow accepts).
+- **Icon: done.** `contents/icon.svg`, referenced as `"Icon": "/icon.svg"` in `metadata.json` (a path inside `contents/`; seen working in the Widget Explorer on Plasma 6.8.3, and the About page needs Plasma 6.7 or newer).
+- **Languages:** English first. The README and this roadmap mark more languages as upcoming; the manifest i18n pipeline (Backlog) is what unblocks them.
+- **KDE Store listing** as an explicit release step: description, categories, release notes, and varied screenshots in both Notch and Pill (the idle face, media, a notification, the deck pages, the Control Center, the tour).
+- **Manifest i18n pipeline** (see Backlog): export the widget manifests' translatable text to the catalogue and back. Needed before translations, not before an English-only 0.4.0.
+- **Hybrid-laptop check: deferred.** With the GPU sensors subscribed, confirm the discrete GPU still runtime-suspends in offload mode.
   Not applicable on the development desktop, where the RTX 4060 drives the display (D-65 measured it `active` either way).
+  The README and the release notes say "not tested on hybrid laptops; hotfixes if needed".
+- **Release checks:** the full `RELEASE_CHECKLIST.md` run in both Notch and Pill, and the "Not measured" list in `docs/PERFORMANCE.md` (L2 Pomodoro, the D-63 polling gate, the reply shelf) is either measured or stays stated as not measured in the release notes.
 
 ## Widget library
 
@@ -142,7 +152,19 @@ context-aware presets and how third-party widgets would be isolated.
 - **Scroll on the closed island (inherited from upstream; found by reading `shell/IslandCompact.qml` `onWheel`, not tested live).** (a) A horizontal-only wheel event has `angleDelta.y == 0`, so `angleDelta.y > 0` is false and it lowers the volume. (b) Every wheel event applies one full step (0.04 for a player, one `volumeUp`/`volumeDown` for the system) whatever its size, so a touchpad that sends many small events may change the volume very fast. Normal vertical scroll for volume and middle click for play/pause work (confirmed by Asutosh, 26 Nov). Possible fix: ignore `y == 0` and accumulate the delta per step.
 - **Pill on a fresh install can sit flush against the top edge (design question, touches D-05).** Pill only acts on the panel when the original settings are stored (`panelOrigPanelId`, `panelOrigFloating`); a clean config has none, so `PanelPlan.decide` leaves an attached panel as it is and the pill is glued to the bezel. Switching to Notch stores the originals, and Pill then floats the panel. Open: should Pill float the panel by itself when nothing is recorded, for a new user with an ordinary attached top panel? Not decided, not urgent.
 - **Two QML warnings in the journal (not diagnosed; a small bug batch after release prep).** (a) `shell/editor/SettingsForm.qml`: "Cannot read property 'control' of undefined" in the FormRow delegate's `form.model.fields[fieldRow.modelData]` bindings; likely a delegate reading the fields array before it updates when the form's model switches. (b) `shell/PopupContent.qml` "Binding loop detected for property noticeClickable" on the notice row's `MouseArea` (it reads `app.notifications` and `popupMode`).
+- **RSS creeps up while idle (found by the 27 Nov soak, cause not identified).** plasmashell grew +41 MB over a 6 h idle soak (about 7 to 9 MB/h) after the notification runs had raised it from 630 to about 700 MB; each popup left about 2 MB behind. Separate allocator behaviour from a real retained object: repeat the soak straight after a restart with no notifications, then one with only notifications, and compare. Detail in `docs/PERFORMANCE.md` ("After the welcome tour"). **Found on 28 Nov: it follows the AudioBars' 8 fps clock.** From a fresh restart an idle island is flat (+0.29 MB/h, 2 h), a fake player Playing grows +7.3 MB/h (+8.2 with the position timer off), and the same with the bars' `DecorClockLease` disabled is flat (-2.3 MB/h) and CPU falls 0.72% to 0.12%. Next: find what the 8 fps drawing retains (try a frame-by-frame heap diff, or the bars with `layer.enabled` off), and check the weather icon on the same clock with the panel visible. Notifications leave about 0.35 MB each in a 200-in-20-s burst, a separate retention. A bug fix, so allowed under the freeze (D-70), but not urgent at this rate.
 - **Deck opened over an already open popup gets a page-sized window (pre-existing, found live during the tour check, not fixed).** `openIsland` sets `deckWindowActive` only when the island was not open (`!wasOpen`), so a deck opened while an activity popup is showing keeps the popup's window: the deck is clipped to a 120 px window and the page-control capsule, which sits below the island, is cut off (D-43 pre-sizing is skipped). Seen live when a debug timer called `showDeck` over a Claude Code "Done" pop-in; the expected user repro, read from the code and not tried by hand, is a double click on the island while a notification pop-in shows (`showControlCenter` goes straight to `showDeck`), while a single click closes an open island first. Possible fix: set `deckWindowActive` whenever `mode === "deck"`, or close the popup first; check that it does not resize a visible window (D-43).
+- **Other XHRs that never time out.** `weather/LocationSearch.qml:27` and `configGeneral.qml:29` use a bare `XMLHttpRequest` like the forecast one did (QML ignores `timeout`); give them the same watchdog (the forecast one is `WeatherService`, tested on 28 Nov: watchdog at 15 s, retry after 10 min, nothing in between).
+- **The Pill deck can open about 8 s after a plasmashell restart (unverified).** Seen once; not reproduced.
+- **The 4 probe-exempt entries may now be probeable.** Re-check `.github/qmllint-probe-exempt.txt` and shrink it.
+- **`isBrowserish` gap:** Edge, Opera and Zen are not recognised as browsers, so their no-artwork stand-in is the music glyph (D-46).
+- **Audit leftovers (28 Nov night run):** L2 notification URL schemes (a `file:` URL opens the "Choose Application" dialog, nothing runs; other schemes unchecked); L3 `CommandRunner` has no command timeout (a hung command is never killed); L5 `install.sh` quoting, no `--remove`, in-place settings write; L6 the agent aggregator has no session cap and waiting tiles never expire (202 sessions held after a flood); L9 journal lines carry image paths with the username.
+- **M3 (CI hardening):** pin `softprops/action-gh-release` by SHA and set `persist-credentials: false` in the release workflow (needs the `workflow` scope on the `gh` token).
+- **Social preview image** 1280x640, based on the README banner.
+- **The deck capsule's live glyph still follows `kind`, not `placeholderKind` (D-46).**
+- **A player that disappears while Kove shows it logs TypeErrors** (28 Nov, found when the fake player was killed): `MediaVisual.qml:14` (`key` of null), `MusicExpanded.qml:75` (`track` of null) and `:91` (`artist` of null). Harmless on screen, noisy in the journal; guard the reads.
+- **A player-published `artUrl` of `file:///etc/passwd` is opened by the QML `Image`** (it fails to decode and shows nothing; a real image path would be drawn). Low risk, but a `file:` art URL could be restricted to the player's own cache or refused.
+- **BUG, found 28 Nov, not fixed: one long unbroken notification BODY freezes plasmashell's main thread** (20,000 characters about 10 s, 50,000 about 59 s, 100,000 about 4 min). Title, track, artist, project and command fields at 100,000 characters, a 100,000-character body made of words, and 100,000-character job fields (info message, source, destination) did not freeze it. The cause is not identified (ptrace is denied here); it may be Kove's labels or Plasma's own popup. Needs triage: send one body of `A` x 20,000 through `Notify` and time `GetServerInformation`. Evidence: `perf/results/overnight-20261128-024317/tests.log` and `perf/results/night2-20261128-2320/jobprobe.log` (local only).
 - Glow 60 fps cap ready on `perf/glow-60fps`; needs a real-pointer before/after measurement.
 - Reply shelf: multi-line input (v1 is a single line); host the notification's other actions (Mark as read, Mute) in the shelf.
 - **Native popup coexistence:** detect whether Plasma's own notification popups are active; never change it automatically (D-05). Show a one-time dismissible hint and a permanent note in settings with an "Open notification settings" button; document in the README. Investigate the officially supported way to disable Plasma popups without stopping the notification server. The island respects Do Not Disturb since D-64 (no pop-ins while DND is on, critical still pops).
@@ -186,6 +208,7 @@ context-aware presets and how third-party widgets would be isolated.
 - Multi-monitor islands.
 - A small drawing per welcome-tour card (QML shapes plus theme or Kove icons, no live widgets), after the text-only tour (D-69).
 - Pomodoro: keep timers across a plasmashell restart (persist deadlines).
+- **Claude Code one-click setup (post-release, 0.5.0 candidate).** Setting the integration up takes a terminal today (clone, `install.sh --merge`). Offer it from the Claude Code widget instead: a button that checks the dependencies, runs the install with a preview of the `settings.json` change, and a matching remove, so a Store user never needs the repository. Needs the hook files shipped inside the plasmoid or fetched, a removal path for the hooks (none exists, L5), and care that the widget package stays free of scripts that run outside the shell.
 - System Monitor: a per-disk and per-interface picker (dynamic enum options), a top-processes widget, a hover peek with the two-minute peak and average, fan and NVMe temperatures, and multi-GPU with a stable GPU choice (by name, not index: `gpu0` is the first the daemon lists).
 - Agents: background tasks are mostly invisible. The Claude Code integration is hook-driven only (`install.sh` events; nothing in `kove_logic.py` or `kove_hook.py` mentions `run_in_background`). Foreground exact `sleep N` becomes a countdown (D-58). A background Bash command is tracked only from PreToolUse to PostToolUse, which for a background run ends when the tool call returns (inferred, not tested). Subagents come from SubagentStart/SubagentStop, so background ones probably show until they stop (not verified: D-58 only checked foreground ones, on Claude Code 2.1.325). A session shows done after Stop even if a background task still runs, and Monitor and scheduled wakeups show only for the instant of the call. Next step if wanted: a read-only investigation of what Claude Code emits for background shells and tasks (there may be no event for it) before any design.
 - A Notch artwork spin, or another record idea for the Notch (not decided, D-68 keeps the Notch still).

@@ -30,6 +30,12 @@ The first time you open the island, the deck opens on a short welcome tour: five
 
 This package is in alpha state. It is usable, but bugs, visual glitches, missing edge cases, or Plasma-version-specific issues may happen while the widget is still evolving.
 
+Kove is developed and tested on a desktop (Plasma 6.8, Wayland, one NVIDIA GPU driving the display). **It has not been tested on hybrid laptops** (integrated plus discrete GPU); the System Monitor's GPU readings in particular may keep a discrete GPU awake there. Hotfixes will follow if that turns out to be a problem.
+
+## Languages
+
+Kove is English only for now. More languages are upcoming; the widget manifests' text needs an export step for the translation catalogue first (see [docs/ROADMAP.md](docs/ROADMAP.md)).
+
 ## Features
 
 **The island**
@@ -70,13 +76,14 @@ Kove can show your [Claude Code](https://claude.com/claude-code) sessions in the
 - **Claude Code widget (opt-in):** plan usage (or an estimated spend on an API key) and recent sessions, fed by an optional status-line helper that chains your own status line.
 - **Privacy:** commands, file names, task lists and messages are held in memory only, never stored or logged. Logs carry error types only. If you enable the status-line helper, the widget keeps the last plan-usage percentages and reset times in the widget settings. Nothing runs while no session is active. Details: [integrations/claude-code/README.md](integrations/claude-code/README.md).
 
-It is optional and lives in the repository, not in the widget package. To set it up from a clone:
+It is optional and lives in the repository, not in the widget package. **Setup in 4 steps:**
 
-```sh
-./integrations/claude-code/install.sh --merge
-```
+1. Install the dependencies: `python-dbus` and PyGObject (Arch: `python-dbus python-gobject`; Debian/Ubuntu: `python3-dbus python3-gi`; Fedora: `python3-dbus python3-gobject`).
+2. From a clone of this repository, run `./integrations/claude-code/install.sh --merge`. It copies a few scripts to `~/.local/share/kove/claude-code/` and adds hooks to `~/.claude/settings.json` after backing it up. Leave out `--merge` to print the hooks instead.
+3. Start a new Claude Code session (running sessions do not pick up new hooks).
+4. Optional, for the plan-usage widget: run `./integrations/claude-code/install.sh --statusline`. It keeps your own status line and runs it unchanged.
 
-This needs `python-dbus` and PyGObject, copies a few scripts to `~/.local/share/kove/claude-code/`, and adds hooks to `~/.claude/settings.json` after backing it up. Leave out `--merge` to print the hooks instead. Details, limits (tmux, Flatpak) and uninstall: [integrations/claude-code/README.md](integrations/claude-code/README.md).
+Details, limits (tmux, Flatpak) and uninstall: [integrations/claude-code/README.md](integrations/claude-code/README.md).
 
 ## Install
 

@@ -358,11 +358,88 @@ gitignored `perf/results/` (`disc-A`, `disc-B`, `disc-C`, `disc-D`, `disc-E`, `d
   unexplained; it is recorded here and not relied on.
 - Frame logging adds roughly 0.3 to 1.5% CPU, so every figure includes it; compare like with like.
 
+## After the welcome tour (2026-11-27, overnight run on `main` 359e4f6, D-69, D-70)
+
+One unattended run (`perf/results/overnight-20261127-032925/`: `summary.txt`, `run.log`, the two soak CSVs; the raw per-run files are `20261127-*-tour-*.txt`
+and `*-notif-*.txt`). Pill mode, idle face, deck closed, a screen-saver and power inhibit held, **frame logging off** (so these figures are not directly
+comparable with the earlier frames-on ones). Whether a second window was drawing during a run could not be detected without frame logging; the soak shows
+no outliers (maximum 0.58%).
+
+**Paired idle CPU, before the tour (`cd720e6`) against `main` (`359e4f6`), 3 x 60 s each, nothing playing:**
+
+| Build | Runs (CPU %) | Median | RSS | Busiest threads |
+|---|---|---|---|---|
+| `cd720e6` (before the tour) | 0.55, 0.52, 0.55 | 0.55% | 632 MB | QSGRenderThread 0.27%, plasmashell 0.18% |
+| `main` 359e4f6 (with the tour) | 0.55, 0.53, 0.57 | 0.55% | 630 MB | QSGRenderThread 0.27%, plasmashell 0.17-0.18% |
+
+The tour adds nothing measurable to the idle face. The earlier "0.08% after" in the tour check was not like for like and is not relied on. The idle face is
+not 0% because the weather icon holds one 8 fps lease.
+
+**Idle soak, `main`, 6 h, one sample a minute (360 samples):** median 0.53%, p95 0.55%, mean 0.53%, maximum 0.58%. Never locked, nothing playing. The busiest
+thread was QSGRenderThread in every sample. No QML errors or warnings in the journal over the window.
+- **RSS grew**: first hour median 672.7 MB, last hour 713.8 MB, +41.1 MB over the run (linear slope +8.7 MB/h; the hourly rate was steady at 6 to 7 MB, with
+  about 15 MB in hour 4). The **cause is not identified**. The soak followed the notification runs (below), which raised RSS from 630 to about 700 MB, so
+  part of the early climb may be the heap settling; a soak started straight after a restart would separate the two. Not a blocker at this rate, logged in
+  the ROADMAP Backlog.
+
+**Notification popups, Pill mode, a popup every 15 s with a 4 s timeout, 3 x 60 s (duty-cycled, not a steady state):**
+
+| Run | Runs (CPU %) | Median | RSS after |
+|---|---|---|---|
+| Idle reference | 0.53, 0.55, 0.55 | 0.55% | 630 MB |
+| Plain notification | 3.83, 3.87, 3.59 | 3.83% | 652-671 MB |
+| Notification with a reply action | 4.12, 4.02, 3.64 | 4.02% | 686-702 MB |
+
+Busiest threads during the popup runs: the main plasmashell thread about 1.4-1.7%, QSGRenderThread about 0.9-1.0%. The reply action adds about 0.2 points over a plain
+popup; the reply shelf itself needs a hover, so it is **not** covered. Each popup left roughly 2 MB of RSS behind, which fell back only partly afterwards.
+
+**Media soak, `main`, 60 min, Spotify playing, the default sink muted at 3% (the output level does not change the island's work):** median 0.62%, p95 0.95%,
+mean 0.68%, maximum 0.97%; QSGRenderThread the busiest thread in 38 samples, plasmashell in 22. RSS 751.7 MB over the first ten samples, 757.7 MB over the last ten
+(+6.0 MB). This is inside the 1% media budget (D-34) at every sample. It is the cost of playing with the D-63 polling gate and elapsed time in place, but not an
+A/B of the gate itself.
+
+## After the pre-release night run (2026-11-28 to 29, `main` 8e0411c, Notch, D-70)
+
+Raw files: `perf/results/night2-20261128-2320/` (CSVs, `notes.txt`, the loopback servers and patches in `tools/`; local only, gitignored).
+**Read this first:** while these ran, three maximized windows (the Claude app, Chrome, Dolphin, all 1920x1080 at 0,0) covered the panel on screen, and none
+was fullscreen, so Kove's own fullscreen rule (`FullscreenState`) did not fire. The compact media bars still drew (CPU fell from 0.72% to 0.12% when their clock lease was
+removed, below), but the idle face did not: it read 0.08 to 0.13% against 0.55% on 27 Nov (Pill, panel visible), and a forced animating weather code (rain) added nothing
+(0.10%). Why the idle icon did not animate was **not found**, so treat every figure here as "Notch, windows maximized over the panel", not as the visible idle face. CPU was
+sampled once a second from `/proc` (1% steps of 10 ms ticks, so means, not medians, are quoted), plasmashell restarted before each variant, a screen-saver and power
+inhibit held, and a fake MPRIS player used (no real player was touched).
+
+| Question | Result | Raw file |
+|---|---|---|
+| L2 Pomodoro running (25/5, 4 rounds, DND on, island and deck closed) against an idle reference in the same session, 3 x 60 s | idle 0.10, 0.08, 0.08% (mean 0.09); Pomodoro 0.10, 0.08, 0.12% (mean 0.10). No measurable cost covered. DND engaged for the focus phase and was cleared by the reset; the config diff shows it back to its original state. The visible capsule's per-second redraw is **not** covered | `pom-cpu.csv` |
+| D-63 polling gate on (`main`), fake player Playing, 3 x 60 s | 0.75, 0.75, 0.75% (mean 0.75) | `gateon-playing.csv` |
+| D-63 gate off (deployed-copy patch `running: positionPolling \|\| hasPlayer`), Playing | 0.72, 0.77, 1.45% (mean 0.98; the third minute holds one 20% sample) | `gateoff-playing.csv` |
+| Gate on and off, Paused | 0.10% and 0.11% | `gateon-paused.csv`, `gateoff-paused.csv` |
+| Reply shelf (a debug timer called `open()` while a reply notification was shown; `isOpen` read true), 3 x 60 s | 0.87, 0.77, 0.75% (mean 0.79). The service was open but the panel was covered, so a drawn shelf is not proven. The popup of 27 Nov was 3.8 to 4.0% (visible, duty-cycled) | `shelf-cpu.csv`, `replysender.log` |
+
+Against the media budget (D-34, at most 1% added): the gate-on figure adds 0.66 points over idle and the gate-off figure 0.89; both are inside it, and the gate shows **no clear effect** with a fake player
+that reports a constant position. The first two gate-off minutes match the
+gate-on run, the third does not, and one sample cannot carry a conclusion. A real player's position traffic is not covered.
+
+**RSS soaks from a fresh restart, nothing posted (`soak-A.csv`, `soak-C.csv`, `soak-C2.csv`, `soak-C3.csv`):**
+
+| Soak | State | CPU median / p95 | RSS first to last | Slope |
+|---|---|---|---|---|
+| A, 2 h | idle, as installed (weatherCode 3, no animation seen) | 0.08% / 0.12% | 632.4 to 632.4 MB | +0.29 MB/h |
+| C, 90 min | fake player Playing, constant track, no artwork | 0.73% / 0.77% | 653.2 to 662.4 MB | +7.3 MB/h (steady, last hour +6.8) |
+| C2, 60 min | as C, the position timer disabled (patch) | 0.72% / 0.75% | 653.2 to 659.8 MB | +8.2 MB/h |
+| C3, 60 min | as C, the AudioBars clock lease disabled (patch) | 0.12% / 0.13% | 644.1 to 643.3 MB | -2.3 MB/h (flat) |
+
+What this shows: the 27 Nov creep (+8.7 MB/h) reproduces with nothing but a fake player Playing; it is not the media data (a constant track, no artwork, no
+polling: C2 grows as fast as C) and it is not notifications or the weather icon. It stops, and so does most of the CPU, when the AudioBars' 8 fps clock lease is
+removed, so **it follows the decorative 8 fps drawing** (the audit's suspect 1, here through the bars; the weather icon takes the same clock but was not seen
+drawing, so it is not shown to leak). What it does not show: which object retains the memory (a render-thread or scene-graph allocation per frame, or a leak in
+`DecorClock` or the bars), or whether a visible panel grows faster. A real player and real artwork were not used. 200 notifications in 20 s also left 70 MB (about
+0.35 MB each), a separate retention.
+
 ## Not measured
 
-No figures exist for these changes; none are claimed.
-- **L2, the Pomodoro widget (D-64):** not measured. The design intent (a deadline one-shot, a 5 s coarse tick only while a timer
-  runs, a 1 s tick only while a visible view shows mm:ss) is in D-64, but its cost was not measured.
-- **N1, the inline reply shelf (D-43):** not measured.
-- **The media polling gate and elapsed time (D-63, PR #8):** not measured.
-- **Pill mode and the notification popup** remain unmeasured (see the lists under G1 and D1).
+No figures exist for these; none are claimed.
+- **L2, the Pomodoro widget (D-64), with the panel visible:** the logic was measured on 28 Nov (above, covered); the cost of the visible capsule's per-second redraw is not.
+- **N1, the inline reply shelf (D-43), drawn:** opened by a debug timer on 28 Nov with the panel covered; a drawn, hovered shelf is not measured.
+- **The media polling gate (D-63) with a real player and a visible panel:** the fake-player A/B above shows no clear effect; the real Spotify case is not measured.
+- **The weather icon's animation against an RSS soak** (it never ran tonight) **and a steady-state notification popup:** both need the panel visible.
