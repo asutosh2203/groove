@@ -93,3 +93,24 @@ test('hour labels are compact on the hour in 12-hour and unchanged in 24-hour', 
     assert.equal(ctx.hourText(at('2026-11-17T17:21:00Z'), 0, '12h', true, 'am', 'pm'), '5:21 pm');
     assert.equal(ctx.hourText(at('2026-11-17T21:00:00Z'), 0, '24h', false, 'am', 'pm'), '21:00');
 });
+
+test('localTime forces 12 or 24 hours and otherwise keeps the system text (D-73)', () => {
+    const at = new Date(2026, 10, 29, 14, 5).getTime();
+    const morning = new Date(2026, 10, 29, 0, 7).getTime();
+    assert.equal(ctx.localTime(at, '12h', 'sys', 'am', 'pm'), '2:05 pm');
+    assert.equal(ctx.localTime(at, '24h', 'sys', 'am', 'pm'), '14:05');
+    assert.equal(ctx.localTime(morning, '12h', 'sys', 'AM', 'PM'), '12:07 AM');
+    assert.equal(ctx.localTime(morning, '24h', 'sys', 'am', 'pm'), '00:07');
+    assert.equal(ctx.localTime(at, 'system', 'sys', 'am', 'pm'), 'sys');
+    assert.equal(ctx.localTime(at, undefined, 'sys', 'am', 'pm'), 'sys');
+    assert.equal(ctx.localTime(at, 'bogus', 'sys', 'am', 'pm'), 'sys');
+});
+
+test('use24Hour follows the setting and falls back to the locale (D-73)', () => {
+    assert.equal(ctx.use24Hour('24h', 'h:mm AP'), true);
+    assert.equal(ctx.use24Hour('12h', 'HH:mm'), false);
+    assert.equal(ctx.use24Hour('system', 'HH:mm'), true);
+    assert.equal(ctx.use24Hour('system', 'h:mm AP'), false);
+    assert.equal(ctx.use24Hour(undefined, 'HH:mm'), true);
+    assert.equal(ctx.use24Hour('bogus', 'h:mm AP'), false);
+});

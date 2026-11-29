@@ -450,7 +450,9 @@ PlasmoidItem {
     // The widget registry and the presets (D-54); the host reaches them as app.widgets, and the clock service as app.clock.
     readonly property alias widgets: presetStore
     readonly property alias clock: clockService
-    readonly property bool use24Hour: ClockFormat.is24Hour(Qt.locale().timeFormat(Locale.ShortFormat))
+    // D-73: "system" follows the locale; "12h" and "24h" apply to the idle face, notification times and the widgets.
+    readonly property string timeFormat: root.settings.timeFormat === "12h" || root.settings.timeFormat === "24h" ? root.settings.timeFormat : "system"
+    readonly property bool use24Hour: ClockFormat.use24Hour(timeFormat, Qt.locale().timeFormat(Locale.ShortFormat))
 
     PresetStore {
         id: presetStore

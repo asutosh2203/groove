@@ -5,6 +5,7 @@ import org.kde.kirigami as Kirigami
 import ".."
 import "../controlcenter"
 import "../controlcenter/Tokens.js" as T
+import "../logic/ClockFormat.js" as ClockFormat
 
 // Expanded notification in the fixed media-popup footprint. One content row fills the inner area;
 // the icon and the text stack are both centred in it, so they share one centre line.
@@ -32,7 +33,7 @@ Item {
             return i18n("now");
         if (minutes < 60)
             return i18n("%1m ago", minutes);
-        return Qt.formatTime(new Date(createdMs), Qt.locale(), Locale.ShortFormat);
+        return ClockFormat.localTime(createdMs, app ? app.timeFormat : "system", Qt.formatTime(new Date(createdMs), Qt.locale(), Locale.ShortFormat), Qt.locale().amText, Qt.locale().pmText);
     }
     onCreatedMsChanged: nowMs = Date.now()
 
