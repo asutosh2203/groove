@@ -45,8 +45,31 @@ test('clip bounds the input and never splits a surrogate pair', () => {
     assert.equal(text.clip('a😀b', 3), 'a😀');
 });
 
-test('a clipped run of "<" is cleaned quickly', () => {
-    const started = Date.now();
-    text.truncate(text.plainText(text.clip('<'.repeat(100000), 4000)), 240);
-    assert.ok(Date.now() - started < 100);
+// Each of these made one of plainText's tag regexes quadratic when there is no closing ">" (D-71).
+const adversarial = {
+    '<': n => '<'.repeat(n),
+    '<li ': n => '<li '.repeat(n / 4),
+    '<br ': n => '<br '.repeat(n / 4),
+    '</p ': n => '</p '.repeat(n / 4),
+    '<div ': n => '<div '.repeat(n / 5),
+    '&#x': n => '&#x'.repeat(n / 3),
+};
+
+test('plainText and cleanText stay fast on 100k of unterminated markup', () => {
+    for (const [name, make] of Object.entries(adversarial)) {
+        const input = make(100000);
+        for (const fn of [text.plainText, text.cleanText]) {
+            const started = Date.now();
+            const out = fn(input);
+            assert.ok(Date.now() - started < 500, `${name} took ${Date.now() - started} ms`);
+            assert.ok(out.length <= vm.runInContext('MAX_INPUT', text), name);
+        }
+    }
+});
+
+test('plainText caps its input and keeps the text before the cap', () => {
+    const max = vm.runInContext('MAX_INPUT', text);
+    assert.equal(text.plainText('a'.repeat(max + 500)).length, max);
+    assert.equal(text.plainText('<b>hi</b> there'), 'hi there');
+    assert.equal(text.plainText('x<y and z>w'), 'xw');
 });

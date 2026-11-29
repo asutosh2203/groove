@@ -118,9 +118,8 @@ Item {
         return Notif.title(rowValue(row, NotificationManager.Notifications.SummaryRole, ""), appName(row));
     }
 
-    // D-71: the raw body is clipped first; a long run of "<" made the tag-stripping regex quadratic.
     function body(row) {
-        return TextUtils.truncate(TextUtils.plainText(TextUtils.clip(rowValue(row, NotificationManager.Notifications.BodyRole, ""), 4000)), bodyCharacters);
+        return TextUtils.truncate(TextUtils.plainText(rowValue(row, NotificationManager.Notifications.BodyRole, "")), bodyCharacters);
     }
 
     function appIcon(row) {
