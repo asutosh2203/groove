@@ -164,7 +164,6 @@ context-aware presets and how third-party widgets would be isolated.
 - **M3 (CI hardening):** pin `softprops/action-gh-release` by SHA and set `persist-credentials: false` in the release workflow (needs the `workflow` scope on the `gh` token).
 - **Social preview image** 1280x640, based on the README banner.
 - **The deck capsule's live glyph still follows `kind`, not `placeholderKind` (D-46).**
-- **A player that disappears while Kove shows it logs TypeErrors** (28 Nov, found when the fake player was killed): `MediaVisual.qml:14` (`key` of null), `MusicExpanded.qml:75` (`track` of null) and `:91` (`artist` of null). Harmless on screen, noisy in the journal; guard the reads.
 - **A player-published `artUrl` of `file:///etc/passwd` is opened by the QML `Image`** (it fails to decode and shows nothing; a real image path would be drawn). Low risk, but a `file:` art URL could be restricted to the player's own cache or refused.
 - Glow 60 fps cap ready on `perf/glow-60fps`; needs a real-pointer before/after measurement.
 - Reply shelf: multi-line input (v1 is a single line); host the notification's other actions (Mark as read, Mute) in the shelf.

@@ -5,6 +5,7 @@ All notable user-facing changes should be documented here.
 ## Unreleased
 
 - Notifications: a notification body made of a very long run of `<` no longer stalls the island's text cleaning (the body is clipped before it is processed). A very long notification body can still freeze Plasma's own notification popup; that is a Plasma issue.
+- Media: the expanded media view and the compact artwork no longer log errors when the player closes while they are showing.
 
 ## 0.4.0-alpha
 
