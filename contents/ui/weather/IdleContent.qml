@@ -1,5 +1,6 @@
 import QtQuick
 import ".."
+import "../logic/ClockFormat.js" as ClockFormat
 
 // Permanent idle face of the shell: local time on the left, weather on the right.
 // Hit testing for single clicks is done by the island's MouseArea (see targetAt).
@@ -12,6 +13,10 @@ Item {
     readonly property var weather: app ? app.weather : null
     property date now: new Date()
     property bool primary: true
+    function clockText(date) {
+        return ClockFormat.localTime(date.getTime(), app ? app.timeFormat : "system", Qt.formatTime(date, Qt.locale(), Locale.ShortFormat), Qt.locale().amText, Qt.locale().pmText);
+    }
+
     // The panel's own tooltip is reused (via the app's idleHover* properties) so it never fights a second tooltip window.
     readonly property string hoverTitle: timeHover.hovered ? i18n("Open Calendar") : weatherHover.hovered ? (weather && weather.configured ? i18n("Open Weather Forecast") : i18n("Set Weather Location")) : ""
     // Rich-text tooltip: low-emphasis lines are small and muted.
@@ -19,7 +24,7 @@ Item {
         return "<small><font color='#7f8490'>" + text + "</font></small>";
     }
 
-    readonly property string hoverText: timeHover.hovered ? Qt.formatDate(idle.now, Qt.locale(), Locale.LongFormat) + (app && app.launcher.calendarAppId().length > 0 ? "" : "<br/>" + tertiary(i18n("No calendar application found. Choose one in the widget settings."))) : weatherHover.hovered ? (!weather || !weather.configured ? i18n("Choose a location in the widget settings.") : weather.hasData ? (conditionText(weather.weatherCode, weather.isDay).length > 0 ? conditionText(weather.weatherCode, weather.isDay) + "<br/>" : "") + tertiary(i18n("Updated %1", Qt.formatTime(new Date(weather.updatedMs), Qt.locale(), Locale.ShortFormat)) + (weather.failing ? " · " + i18n("offline, showing last known weather") : "")) : i18n("Weather unavailable")) : ""
+    readonly property string hoverText: timeHover.hovered ? Qt.formatDate(idle.now, Qt.locale(), Locale.LongFormat) + (app && app.launcher.calendarAppId().length > 0 ? "" : "<br/>" + tertiary(i18n("No calendar application found. Choose one in the widget settings."))) : weatherHover.hovered ? (!weather || !weather.configured ? i18n("Choose a location in the widget settings.") : weather.hasData ? (conditionText(weather.weatherCode, weather.isDay).length > 0 ? conditionText(weather.weatherCode, weather.isDay) + "<br/>" : "") + tertiary(i18n("Updated %1", idle.clockText(new Date(weather.updatedMs))) + (weather.failing ? " · " + i18n("offline, showing last known weather") : "")) : i18n("Weather unavailable")) : ""
 
     Binding {
         target: idle.app
@@ -136,7 +141,7 @@ Item {
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.baseline: timeBase.top
-            text: Qt.formatTime(idle.now, Qt.locale(), Locale.ShortFormat)
+            text: idle.clockText(idle.now)
             color: timeHover.hovered ? "#ffffff" : "#e1e2e8"
             font.pixelSize: 14
             font.weight: Font.Medium

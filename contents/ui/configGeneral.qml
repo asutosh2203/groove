@@ -13,6 +13,7 @@ KCM.SimpleKCM {
     property real cfg_weatherLatitude
     property real cfg_weatherLongitude
     property string cfg_weatherUnit
+    property string cfg_timeFormat
     property string cfg_calendarApp
     property int cfg_tourVersion
     property var locationResults: []
@@ -124,6 +125,19 @@ KCM.SimpleKCM {
             text: configPage.locationStatus
             textFormat: Text.PlainText
             opacity: 0.7
+        }
+
+        ConfigCombo {
+            id: timeFormat
+
+            Kirigami.FormData.label: i18n("Time format:")
+            rows: [
+                { "text": i18n("System default"), "value": "system" },
+                { "text": i18n("12-hour"), "value": "12h" },
+                { "text": i18n("24-hour"), "value": "24h" }
+            ]
+            selected: configPage.cfg_timeFormat
+            onActivated: configPage.cfg_timeFormat = currentValue
         }
 
         ConfigCombo {

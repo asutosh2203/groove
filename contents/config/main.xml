@@ -29,6 +29,9 @@
         <entry name="weatherLongitude" type="Double">
             <default>0</default>
         </entry>
+        <entry name="timeFormat" type="String">
+            <default>system</default>
+        </entry>
         <entry name="weatherUnit" type="String">
             <default>celsius</default>
         </entry>

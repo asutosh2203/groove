@@ -42,6 +42,18 @@ function timeText(ms, offsetSec, mode, locale24, am, pm) {
     return t.suffix.length > 0 ? t.digits + " " + t.suffix : t.digits;
 }
 
+// D-73: whether the island shows 24-hour times. "24h" and "12h" force it; anything else follows the locale's short time format.
+function use24Hour(setting, localeShortFormat) {
+    return setting === "24h" || (setting !== "12h" && is24Hour(localeShortFormat));
+}
+
+// D-73: the island's own wall-clock text. "12h" and "24h" force the format; anything else keeps `systemText`, the locale's own short format.
+function localTime(ms, setting, systemText, am, pm) {
+    if (setting !== "12h" && setting !== "24h")
+        return systemText;
+    return timeText(ms, -new Date(ms).getTimezoneOffset() * 60, setting, false, am, pm);
+}
+
 // A label for an hourly column: compact on the hour in 12-hour ("9 pm"), else the full time.
 function hourText(ms, offsetSec, mode, locale24, am, pm) {
     const w = wall(ms, offsetSec);
