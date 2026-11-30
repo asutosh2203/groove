@@ -111,7 +111,9 @@ Kove can run without Panel Colorizer in a normal Plasma panel, but Panel Coloriz
 
 ### KDE Store
 
-Kove is not published in the KDE Store yet. The "Dynamic Island" listing there is the upstream project, not this fork. A separate Kove listing is planned (D-66).
+Kove is on the KDE Store: https://store.kde.org/p/2383196/ (Plasma 6 Applets). The older "Dynamic Island" listing there is the upstream project, not this fork.
+
+**Get it:** download `kove-<version>.plasmoid` from the store page or the [releases page](https://github.com/asutosh2203/groove/releases), then follow "From a release" below.
 
 ### From a release
 
