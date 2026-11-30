@@ -38,7 +38,7 @@ Kove is developed and tested on a desktop (Plasma 6.8, Wayland, one NVIDIA GPU d
 
 ## Privacy and network use
 
-Kove collects nothing and has no telemetry or analytics; none was found in the widget or in the Claude Code helper. What it contacts:
+Kove collects nothing. It has no telemetry and no analytics, and it makes no network request of its own beyond the ones below (this describes Kove's code, not Plasma's or Qt's own components):
 
 - **Open-Meteo (weather).** Only after you set a city, `api.open-meteo.com` is asked for the forecast at that city's coordinates, and Open-Meteo sees your IP address as any web server does. The city search sends what you type to `geocoding-api.open-meteo.com`. With no city set, Kove makes no weather request.
 - **Cover art.** If a media player publishes a web cover-art address, Kove downloads that image into `~/.cache/kove/art` (at most 50 MB in all, oldest removed first), and the player's host sees the request.
