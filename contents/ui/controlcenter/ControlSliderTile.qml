@@ -17,7 +17,7 @@ Item {
     property string secondaryActionIconName: ""
     property string actionTooltip: ""
     property string secondaryActionTooltip: ""
-    // A missing audio sink or backlight should disable the slider, not the
+    // A missing audio sink or a display with no brightness control should disable the slider, not the
     // settings action buttons in the corner of the tile.
     property bool sliderEnabled: true
     readonly property bool sliderAvailable: enabled && sliderEnabled
