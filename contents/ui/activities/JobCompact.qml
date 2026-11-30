@@ -12,7 +12,9 @@ Item {
     readonly property bool suspended: app ? app.jobs.isSuspended(row) : false
 
     ColumnLayout {
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
         anchors.leftMargin: 4
         anchors.rightMargin: 2
         spacing: 2

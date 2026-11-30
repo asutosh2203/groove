@@ -4,6 +4,7 @@ All notable user-facing changes should be documented here.
 
 ## Unreleased
 
+- Compact job, agent and timer views: the text and progress bar are centred in the capsule, so the bar no longer sits against the bottom edge (most visible in the Pill).
 - Settings: a new Time format option (System default, 12-hour, 24-hour) applies to the idle face, notification times and the clock, weather, Pomodoro and Claude Code widgets. A widget with its own explicit time format keeps it.
 - Idle face: the time and temperature are 1 px smaller (15 and 14 px), so the idle face changes less when media or a notification takes over.
 - Notifications and jobs: text made of a very long run of unterminated markup (bodies, titles, app names, job fields) no longer stalls the island's text cleaning; it is bounded to 4000 characters before it is cleaned. A very long notification body can still freeze Plasma's own notification popup; that is a Plasma issue.
