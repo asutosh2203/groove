@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 27 November 2026 (everything below is merged into `main`; the feature freeze, D-70, is in force). Decisions referenced as D-xx live in [DECISIONS.md](DECISIONS.md).
+Last updated: 1 December 2026 (v0.4.0-alpha is released and listed on the KDE Store; the feature freeze, D-70, was lifted that day). Decisions referenced as D-xx live in [DECISIONS.md](DECISIONS.md).
 
 ## Done
 | Milestone | Scope | Commit |
@@ -42,7 +42,7 @@ Last updated: 27 November 2026 (everything below is merged into `main`; the feat
 CC6 (notification list density/scrolling) was dropped.
 
 ## Now
-- **Feature freeze (D-70):** release prep, bug fixes found by the release checks, and docs only. No new features.
+- **Feature freeze (D-70): lifted on 1 Dec 2026.** It held until v0.4.0-alpha was released and listed; new features now go in as stories from the Ideas and Backlog below.
 - Release prep: see "Before the first public release" below.
 - Follow-ups of the finished deck and widget work (the milestones themselves are in the Done table):
   - D3 is a first pass to live with: use the editor for a few days, then refine. The one starter page is the tour's opt-in "Essentials" (D-69).
@@ -83,13 +83,13 @@ Found while moving code in Q2; behaviour was kept during the moves, then fixed o
    - Not covered by tests yet: the click versus double-click discrimination (it lives in `IslandCompact` and `main.qml`'s
      click timer) and weather caching.
 
-## Before the first public release
-The decisions are in D-70 (feature freeze); the steps are also in `RELEASE_CHECKLIST.md`.
+## Before the first public release (done: v0.4.0-alpha released and listed, 1 Dec 2026)
+The decisions were in D-70 (feature freeze, now lifted); the steps are also in `RELEASE_CHECKLIST.md`.
 - **Naming (D-66, D-67): renamed to Kove** (plugin ID `io.github.asutosh2203.kove`, name, URLs, authors, panel preset, release file name).
 - **Version:** `0.4.0` is in `metadata.json`; the tag is `v0.4.0-alpha` (alpha stays; it is the only suffix the release workflow accepts).
 - **Icon: done.** `contents/icon.svg`, referenced as `"Icon": "/icon.svg"` in `metadata.json` (a path inside `contents/`; seen working in the Widget Explorer on Plasma 6.8.3, and the About page needs Plasma 6.7 or newer).
 - **Languages:** English first. The README and this roadmap mark more languages as upcoming; the manifest i18n pipeline (Backlog) is what unblocks them.
-- **KDE Store listing** as an explicit release step: description, categories, release notes, and varied screenshots in both Notch and Pill (the idle face, media, a notification, the deck pages, the Control Center, the tour).
+- **KDE Store listing: done (live 1 Dec 2026).** https://store.kde.org/p/2383196/ , a new entry (D-66) in Plasma 6 Applets with the description, release notes, a gallery of five pictures and the logo. Still to do: check that Plasma's Get New Widgets finds it, then say so in the README.
 - **Manifest i18n pipeline** (see Backlog): export the widget manifests' translatable text to the catalogue and back. Needed before translations, not before an English-only 0.4.0.
 - **Hybrid-laptop check: deferred.** With the GPU sensors subscribed, confirm the discrete GPU still runtime-suspends in offload mode.
   Not applicable on the development desktop, where the RTX 4060 drives the display (D-65 measured it `active` either way).
