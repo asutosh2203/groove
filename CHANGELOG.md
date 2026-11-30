@@ -4,14 +4,6 @@ All notable user-facing changes should be documented here.
 
 ## Unreleased
 
-- Compact job, agent and timer views: the text and progress bar are centred in the capsule, so the bar no longer sits against the bottom edge (most visible in the Pill).
-- Settings: a new Time format option (System default, 12-hour, 24-hour) applies to the idle face, notification times and the clock, weather, Pomodoro and Claude Code widgets. A widget with its own explicit time format keeps it.
-- Idle face: the time and temperature are 1 px smaller (15 and 14 px), so the idle face changes less when media or a notification takes over.
-- Notifications and jobs: text made of a very long run of unterminated markup (bodies, titles, app names, job fields) no longer stalls the island's text cleaning; it is bounded to 4000 characters before it is cleaned. A very long notification body can still freeze Plasma's own notification popup; that is a Plasma issue.
-- Media: the expanded media view and the compact artwork no longer log errors when the player closes while they are showing.
-- Media: closing or opening a player no longer pops the island open, and the first Play after a player reopens now expands the island and shows the progress bar and times (the island reacted to the player one step too early).
-- Known issue: on NVIDIA with Wayland, plasmashell's memory can grow about 7 to 9 MB an hour while the idle weather icon or the music bars repaint. It is an NVIDIA driver issue reproduced without Kove; restarting plasmashell resets it (see the README's Known issues).
-
 ## 0.4.0-alpha
 
 Work since 0.3.2 (the last upstream release) on the Kove fork. The first Kove release, an alpha.
@@ -28,11 +20,15 @@ Work since 0.3.2 (the last upstream release) on the Kove fork. The first Kove re
 - **Notifications:** click-through (live action, URL, then app), inline reply from the expanded popup, a priority order by urgency, and Do Not Disturb respected by Kove's own pop-ins.
 - **Media:** elapsed time (also when a browser gives no track length), better player choice, remote cover art cached on disk, and YouTube hover previews no longer pop up.
 - **Control Center:** a cursor glow on expanded surfaces (switchable), edge fades on scrolling content, and the Light/Dark tile replaced by "Theme settings", which only opens Global Theme settings.
-- **Performance:** decorative animation runs on one shared 8 fps clock and pauses under a fullscreen window; the idle face's animated weather icon costs about 0.3–0.45% of one core above a static idle. Measurements are in `docs/PERFORMANCE.md`.
+- **Performance:** decorative animation runs on one shared 8 fps clock and pauses under a fullscreen window. The idle face with its animated weather icon costs about 0.5 to 0.8% of one core (a 6-hour soak: median 0.53%; a 2-hour run: 0.83%); with nothing animating it is about 0.1 to 0.2%. Measurements are in `docs/PERFORMANCE.md`.
 - **Kove's own banner:** the README banner is drawn for Kove, not inherited from upstream.
 - **Security and robustness:** text that comes from outside (notifications, track and artist names, job and Claude Code fields) is shown as plain text, never rich text; a weather request that never answers is ended after 15 seconds and retried; the Claude Code socket and state live in the per-user runtime directory only; a launcher id must start with a letter or digit; widget, page and span ids in saved presets that match object member names are ignored.
-- **Media:** a browser with no artwork shows the video glyph instead of the music note; the Pill disc still follows what is playing, so browser music with real art keeps turning.
-- **Known limits of this alpha:** English only (more languages are upcoming); not tested on hybrid-GPU laptops (hotfixes if needed); developed on Plasma 6.8 under Wayland.
+- **Media, behaviour of the island:** the island opens for something that happens in a player (play, pause, a new track), never because a player app was opened or closed; the first Play after a player reopens expands it and shows the progress bar and times; and the media views no longer log errors when a player closes while they are showing. A browser with no artwork shows the video glyph instead of the music note; the Pill disc still follows what is playing, so browser music with real art keeps turning.
+- **Time format:** a new setting (System default, 12-hour, 24-hour) applies to the idle face, notification times and the Clock, World Clock, Weather, Pomodoro and Claude Code widgets; a widget with its own explicit format keeps it.
+- **Idle face:** the time (15 px) and temperature (14 px) are a little smaller, with the weather icon at 26 px, so the face changes less when media or a notification takes over.
+- **Compact views:** the text and progress bar of a job, agent or timer are centred in the capsule, so the bar no longer sits against the bottom edge (most visible in the Pill).
+- **Notifications and jobs:** text made of a very long run of unterminated markup (bodies, titles, app names, job fields) no longer stalls the island's text cleaning; it is bounded to 4000 characters before it is cleaned. A very long notification body can still freeze Plasma's own notification popup; that is a Plasma issue.
+- **Known limits of this alpha:** English only (more languages are upcoming); not tested on hybrid-GPU laptops (hotfixes if needed); developed on Plasma 6.8 under Wayland. **Known issue:** on NVIDIA with Wayland, plasmashell's memory can grow about 7 to 9 MB an hour while the idle weather icon or the music bars repaint. It is an NVIDIA driver issue reproduced without Kove; restarting plasmashell resets it (see the README's Known issues).
 
 ## 0.3.2
 

@@ -49,7 +49,7 @@ Use this before publishing a new GitHub release or KDE Store update.
    systemctl --user restart plasma-plasmashell.service
    ```
 
-7. Test, in both Notch and Pill mode:
+7. Test, in both Notch and Pill mode (Notch and Pill share all logic, so the Pill pass can be limited to what is shape-specific: clipping, anchors, hit-testing at the capsule's ends, morphs and the media repros; the 0.4.0-alpha pass was done that way on 30 Nov 2026):
 
    - compact idle face (time and weather) and the time and weather clicks
    - media playback start, pause, previous, next, and the elapsed time
@@ -61,7 +61,7 @@ Use this before publishing a new GitHub release or KDE Store update.
    - Control Center edit mode: drag, drop-to-hide, palette add, resize, save and cancel
    - preset editor: add, remove and reorder widgets, settings forms, the enum picker page, Done and Cancel
    - Clock, World Clock, Weather, Pomodoro, System Monitor and Claude Code widgets on their spans
-   - brightness and volume sliders, including a missing audio sink or backlight
+   - brightness and volume sliders, including a missing audio sink or a display with no brightness control (brightness goes through Plasma's ScreenBrightness, so an external monitor works without `/sys/class/backlight`)
    - network tile: connected and disconnected Ethernet and Wi-Fi, networking disabled, multiple adapters, IPv6, refresh and settings buttons, compact sizes
    - Bluetooth and KDE Connect lists with more than three devices
    - Claude Code sessions (if the integration is installed): a working tile, "Needs your OK", "Done", click to raise the window
