@@ -2,8 +2,7 @@
 
 Use this before publishing a new GitHub release or KDE Store update.
 
-**Before the first public Kove release** also finish the items under "Before the first public release" in
-[docs/ROADMAP.md](docs/ROADMAP.md) (feature freeze, D-70):
+The first public release (0.4.0-alpha) is out and the feature freeze (D-70) was lifted on 1 Dec 2026. For that release, the items under "Before the first public release" in [docs/ROADMAP.md](docs/ROADMAP.md) were finished; the list below is kept as the first-release record and as a starting point:
 
 - Tag `v0.4.0-alpha` (the version `0.4.0` and the app icon are done).
 - English only for this release; the README and ROADMAP mark more languages as upcoming. The manifest i18n pipeline is for translations, not for this release.
