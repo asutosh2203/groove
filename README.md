@@ -32,6 +32,10 @@ This package is in alpha state. It is usable, but bugs, visual glitches, missing
 
 Kove is developed and tested on a desktop (Plasma 6.8, Wayland, one NVIDIA GPU driving the display). **It has not been tested on hybrid laptops** (integrated plus discrete GPU); the System Monitor's GPU readings in particular may keep a discrete GPU awake there. Hotfixes will follow if that turns out to be a problem.
 
+## Known issues
+
+- **Memory growth on NVIDIA with Wayland.** On the NVIDIA proprietary driver under Wayland, plasmashell's memory can grow slowly (about 7 to 9 MB an hour on the development machine, driver 620.73.04) while anything on the panel repaints continuously: the idle face's weather icon, the music bars. It is an NVIDIA driver issue that we reproduced without Kove, in a plain Qt Quick window, and it does not appear with Mesa's software OpenGL, Qt's software renderer or Vulkan. Restarting plasmashell (`systemctl --user restart plasma-plasmashell.service`) resets it. A workaround that stopped the growth in our test window is the environment variable `__NV_DISABLE_EXPLICIT_SYNC=1` (for example in a script under `~/.config/plasma-workspace/env/`); it roughly doubled CPU in that test, **we tested it outside plasmashell only**, and it affects every program in the session. AMD and Intel GPUs are not affected to our knowledge, but they are not fully tested. Details and numbers: [docs/PERFORMANCE.md](docs/PERFORMANCE.md), reproduction: [docs/nvidia-repaint-repro/](docs/nvidia-repaint-repro/).
+
 ## Languages
 
 Kove is English only for now. More languages are upcoming; the widget manifests' text needs an export step for the translation catalogue first (see [docs/ROADMAP.md](docs/ROADMAP.md)).

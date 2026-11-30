@@ -380,7 +380,7 @@ thread was QSGRenderThread in every sample. No QML errors or warnings in the jou
 - **RSS grew**: first hour median 672.7 MB, last hour 713.8 MB, +41.1 MB over the run (linear slope +8.7 MB/h; the hourly rate was steady at 6 to 7 MB, with
   about 15 MB in hour 4). The **cause is not identified**. The soak followed the notification runs (below), which raised RSS from 630 to about 700 MB, so
   part of the early climb may be the heap settling; a soak started straight after a restart would separate the two. Not a blocker at this rate, logged in
-  the ROADMAP Backlog.
+  the ROADMAP Backlog. **Explained on 30 Nov (see "After Story B")**: the growth is NVIDIA's EGL/GL present path under continuous repaint, not Kove.
 
 **Notification popups, Pill mode, a popup every 15 s with a 4 s timeout, 3 x 60 s (duty-cycled, not a steady state):**
 
@@ -401,12 +401,12 @@ A/B of the gate itself.
 ## After the pre-release night run (2026-11-28 to 29, `main` 8e0411c, Notch, D-70)
 
 Raw files: `perf/results/night2-20261128-2320/` (CSVs, `notes.txt`, the loopback servers and patches in `tools/`; local only, gitignored).
-**Read this first:** while these ran, three maximized windows (the Claude app, Chrome, Dolphin, all 1920x1080 at 0,0) covered the panel on screen, and none
-was fullscreen, so Kove's own fullscreen rule (`FullscreenState`) did not fire. The compact media bars still drew (CPU fell from 0.72% to 0.12% when their clock lease was
-removed, below), but the idle face did not: it read 0.08 to 0.13% against 0.55% on 27 Nov (Pill, panel visible), and a forced animating weather code (rain) added nothing
-(0.10%). Why the idle icon did not animate was **not found**, so treat every figure here as "Notch, windows maximized over the panel", not as the visible idle face. CPU was
-sampled once a second from `/proc` (1% steps of 10 ms ticks, so means, not medians, are quoted), plasmashell restarted before each variant, a screen-saver and power
-inhibit held, and a fake MPRIS player used (no real player was touched).
+**Read this first (corrected 30 Nov):** an earlier version of this section said three maximized windows covered the panel. That is **retracted**: maximized windows pause
+nothing in Kove (only a fullscreen window or an open island does), and the logs showed `hasActivity` true. The island was in its **activity state** because a Claude Code
+session was working (and, in some runs, media was present), so the idle face was not drawn and the weather icon never animated. Every figure below is therefore
+"Notch, island in the activity state, panel visible and not covered", **not** the visible idle face; Soak A in particular measured a state where nothing animated. The
+visible idle face was measured on 30 Nov (A2, below). CPU was sampled once a second from `/proc` (1% steps of 10 ms ticks, so means, not medians, are quoted),
+plasmashell restarted before each variant, a screen-saver and power inhibit held, and a fake MPRIS player used (no real player was touched).
 
 | Question | Result | Raw file |
 |---|---|---|
@@ -414,7 +414,7 @@ inhibit held, and a fake MPRIS player used (no real player was touched).
 | D-63 polling gate on (`main`), fake player Playing, 3 x 60 s | 0.75, 0.75, 0.75% (mean 0.75) | `gateon-playing.csv` |
 | D-63 gate off (deployed-copy patch `running: positionPolling \|\| hasPlayer`), Playing | 0.72, 0.77, 1.45% (mean 0.98; the third minute holds one 20% sample) | `gateoff-playing.csv` |
 | Gate on and off, Paused | 0.10% and 0.11% | `gateon-paused.csv`, `gateoff-paused.csv` |
-| Reply shelf (a debug timer called `open()` while a reply notification was shown; `isOpen` read true), 3 x 60 s | 0.87, 0.77, 0.75% (mean 0.79). The service was open but the panel was covered, so a drawn shelf is not proven. The popup of 27 Nov was 3.8 to 4.0% (visible, duty-cycled) | `shelf-cpu.csv`, `replysender.log` |
+| Reply shelf (a debug timer called `open()` while a reply notification was shown; `isOpen` read true), 3 x 60 s | 0.87, 0.77, 0.75% (mean 0.79). The service was open, but a drawn, hovered shelf is not proven. The popup of 27 Nov was 3.8 to 4.0% (visible, duty-cycled) | `shelf-cpu.csv`, `replysender.log` |
 
 Against the media budget (D-34, at most 1% added): the gate-on figure adds 0.66 points over idle and the gate-off figure 0.89; both are inside it, and the gate shows **no clear effect** with a fake player
 that reports a constant position. The first two gate-off minutes match the
@@ -424,22 +424,72 @@ gate-on run, the third does not, and one sample cannot carry a conclusion. A rea
 
 | Soak | State | CPU median / p95 | RSS first to last | Slope |
 |---|---|---|---|---|
-| A, 2 h | idle, as installed (weatherCode 3, no animation seen) | 0.08% / 0.12% | 632.4 to 632.4 MB | +0.29 MB/h |
+| A, 2 h | island in the activity state (a working Claude session), icon not animating: **not the idle face** | 0.08% / 0.12% | 632.4 to 632.4 MB | +0.29 MB/h |
 | C, 90 min | fake player Playing, constant track, no artwork | 0.73% / 0.77% | 653.2 to 662.4 MB | +7.3 MB/h (steady, last hour +6.8) |
 | C2, 60 min | as C, the position timer disabled (patch) | 0.72% / 0.75% | 653.2 to 659.8 MB | +8.2 MB/h |
 | C3, 60 min | as C, the AudioBars clock lease disabled (patch) | 0.12% / 0.13% | 644.1 to 643.3 MB | -2.3 MB/h (flat) |
 
 What this shows: the 27 Nov creep (+8.7 MB/h) reproduces with nothing but a fake player Playing; it is not the media data (a constant track, no artwork, no
-polling: C2 grows as fast as C) and it is not notifications or the weather icon. It stops, and so does most of the CPU, when the AudioBars' 8 fps clock lease is
-removed, so **it follows the decorative 8 fps drawing** (the audit's suspect 1, here through the bars; the weather icon takes the same clock but was not seen
-drawing, so it is not shown to leak). What it does not show: which object retains the memory (a render-thread or scene-graph allocation per frame, or a leak in
-`DecorClock` or the bars), or whether a visible panel grows faster. A real player and real artwork were not used. 200 notifications in 20 s also left 70 MB (about
-0.35 MB each), a separate retention.
+polling: C2 grows as fast as C). It stops, and so does most of the CPU, when the AudioBars' 8 fps clock lease is removed, so **it follows continuous repainting**.
+Soak A did not show the weather icon leaking only because the icon was not drawing in that state; Story B (below) shows it creeps the same way. What it did not
+show: which object retains the memory (answered on 30 Nov: the NVIDIA driver, see below). A real player and real artwork were not used. 200 notifications in 20 s also
+left 70 MB (about 0.35 MB each), a separate retention.
+
+## After Story B (2026-11-30, `main` c86bc25, Notch and standalone harness): the memory growth is NVIDIA's present path
+
+Raw files: `perf/results/storyB-20261129/` (CSVs, `.evidence` files with the backend proof, `storyB-report.md`, the harness in `harness/` and `batch2/`; local only,
+gitignored). Machine: CachyOS, Plasma 6.8.3 on Wayland, Qt 6.12.1, NVIDIA driver 620.73.04 (RTX 4060, open kernel modules, proprietary userspace) plus an AMD iGPU,
+Mesa 26.3.1. The default idle face animates the weather icon on the shared 8 fps clock, so plasmashell creeps in the default state.
+
+**Soak A2, plasmashell, 2 h, the idle face forced on (a deployed-copy patch, `hasActivity` false) and the weather icon animating, no player:** 120 samples, CPU median
+0.83% (p95 0.87%, maximum 0.88%). RSS: first 20 samples median 621.6 MB, last 20 median 635.6 MB, linear slope **+8.81 MB/h**; 15-minute block medians 621.9, 621.4,
+623.0, 624.4, 627.2, 632.3, 634.3, 636.1 (flat for about 45 minutes, then rising). This is the real visible-idle figure; Soak A (0.08%, +0.29 MB/h) measured a
+non-animating state, and the 27 Nov idle soak (0.53% median, +41 MB over 6 h, Pill) fits A2. Music playing grows too (soak C, +7.3 MB/h).
+
+**The standalone harness:** a small Qt Quick window (140x50) with the island's own `DecorClock` (8 fps) and `AudioBars`, copied from `contents/`, outside plasmashell;
+RSS and CPU read from `/proc` once a minute for 30 minutes (20 in wave 4); every run has backend proof (render node, loaded libraries, environment) in its `.evidence` file.
+Slope is a least-squares fit from minute 3 (each OpenGL run has a one-time warm-up step of about 16 MB in the first 3 minutes). Waves with several windows at once are
+only comparable within the wave.
+
+| Run (30 min) | RSS start to end | Slope MB/h | CPU |
+|---|---|---|---|
+| OpenGL, NVIDIA (default) | 267.9 to 287.8 | +7.42 | 0.65% |
+| Vulkan, NVIDIA | 351.8 to 352.2 | +0.38 | 0.88% |
+| Vulkan, AMD iGPU (OpenGL on the AMD GPU is not selectable here) | 113.6 to 114.0 | +0.38 | 0.49% |
+| Qt software renderer (`QT_QUICK_BACKEND=software`; no GPU node, no GL libraries) | 69.7 to 70.1 | +0.38 | 0.37% |
+| OpenGL through Mesa llvmpipe (no `libEGL_nvidia`, no render node) | 237.2 to 237.7 | +0.47 | 0.42% |
+| OpenGL, `MALLOC_ARENA_MAX=1` / `=2` | 268.6 to 288.3 / 268.9 to 288.6 | +7.14 / +7.29 | 0.64% |
+| OpenGL, no-op lease (clock ticks, nothing redrawn) | 326.2 to 326.5 | +0.10 | 0.06% |
+| OpenGL, `QSG_RENDER_LOOP=threaded` (the default) / `basic` (6-window wave) | 267.7 to 287.6 / 247.3 to 249.8 | +7.80 / +4.56 | 0.58% / 0.33% |
+| OpenGL, `__NV_DISABLE_EXPLICIT_SYNC=1` | 259.6 to 260.6 | **+1.62** | 1.08% |
+| OpenGL, `__GL_4718a5=0` (a community tip) | 264.5 to 284.0 | +6.75 | 0.51% |
+
+Element bisect (OpenGL/NVIDIA, 6 windows, each driven at 8 fps): Rectangle colour +7.04, Rectangle opacity +6.40, rotating Image +6.48, an item with `layer.enabled`
++13.54, Text with a changing string +45.62 (almost all one step in the first 15 minutes), and **a window that only repaints identical pixels (`window.update()` each
+tick) +6.39**. Frame rate (OpenGL/NVIDIA): 1 fps alone **+37.34**, 8 fps alone +7.41, 1 fps beside a separate 60 fps window **+37.32**, the 60 fps window itself +54.71;
+in the 6-window wave 1 the rates were 1 fps +36.8, 2 fps +35.5, 4 fps +16.2, 60 fps +33.2. The minimal repro (`docs/nvidia-repaint-repro/`, an unchanging window repainted
+by a timer, 20 min): default +6.36, llvmpipe +0.13, `__NV_DISABLE_EXPLICIT_SYNC=1` +1.12.
+
+**Conclusion (confirmed unless marked).** The growth under continuous repaint is in NVIDIA's EGL/GL explicit-sync present path under Wayland: the same Qt OpenGL code
+through llvmpipe is flat, the Qt software renderer and Vulkan on both GPUs are flat, and disabling explicit sync makes the NVIDIA run nearly flat (at about twice the CPU).
+It is not Kove logic, not the clock lease alone (the no-op window is flat), not glibc arenas, not the render loop, and no element type avoids it: even a window that repaints
+identical pixels grows like animated content. Frame rate does **not** help: growth is not monotonic in fps, not per present (about 10 KB per frame at 1 fps against
+about 260 B at 8 fps) and there is no coupling between windows, so slowing Kove's idle icon is **not supported by the data**. The same symptom is reported upstream: NVIDIA
+developer forum 371770 (host-memory growth per `eglSwapBuffers` with explicit sync, driver 610.43.02, workaround `__NV_DISABLE_EXPLICIT_SYNC=1`), KDE bug 506197 (a duplicate of
+480693, closed upstream as an NVIDIA driver issue), KDE bug 497424 (sync_file fd leak with explicit sync) and QTBUG-140503 (OpenGL RHI only, NVIDIA, Windows).
+
+**Corrections kept honest:** the earlier "windows covered the panel" explanation is retracted (see the 28 to 29 Nov section); the first "software" run used `QSG_RHI_BACKEND=software`,
+which is not a Qt 6 value (it ran on NVIDIA OpenGL), and was re-run with `QT_QUICK_BACKEND=software`.
+
+**Not measured or not verified:** the `__NV_DISABLE_EXPLICIT_SYNC=1` workaround inside plasmashell itself (only the harness was tested; plasmashell's environment was never
+touched); runs longer than 2 h; OpenGL on the AMD GPU (not selectable here); whether an unmodified plasmashell without Kove also grows (never measured; KDE bug 506197 suggests
+it does); the `layer.enabled` slope (about 2x, relevant because Kove uses layers on visible expanded surfaces) and the Text step; the mechanism behind the fps results; the
+workaround against the 1 fps and 60 fps growth (tested at 8 fps only); other Qt, driver or Mesa versions.
 
 ## Not measured
 
 No figures exist for these; none are claimed.
 - **L2, the Pomodoro widget (D-64), with the panel visible:** the logic was measured on 28 Nov (above, covered); the cost of the visible capsule's per-second redraw is not.
-- **N1, the inline reply shelf (D-43), drawn:** opened by a debug timer on 28 Nov with the panel covered; a drawn, hovered shelf is not measured.
+- **N1, the inline reply shelf (D-43), drawn:** opened by a debug timer on 28 Nov (the service reported open); a drawn, hovered shelf is not measured.
 - **The media polling gate (D-63) with a real player and a visible panel:** the fake-player A/B above shows no clear effect; the real Spotify case is not measured.
-- **The weather icon's animation against an RSS soak** (it never ran tonight) **and a steady-state notification popup:** both need the panel visible.
+- **A steady-state notification popup:** needs the panel visible; the weather icon's animation against an RSS soak was measured on 30 Nov (A2, below).
