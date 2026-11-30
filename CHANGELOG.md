@@ -8,6 +8,7 @@ All notable user-facing changes should be documented here.
 - Idle face: the time and temperature are 1 px smaller (15 and 14 px), so the idle face changes less when media or a notification takes over.
 - Notifications and jobs: text made of a very long run of unterminated markup (bodies, titles, app names, job fields) no longer stalls the island's text cleaning; it is bounded to 4000 characters before it is cleaned. A very long notification body can still freeze Plasma's own notification popup; that is a Plasma issue.
 - Media: the expanded media view and the compact artwork no longer log errors when the player closes while they are showing.
+- Known issue: on NVIDIA with Wayland, plasmashell's memory can grow about 7 to 9 MB an hour while the idle weather icon or the music bars repaint. It is an NVIDIA driver issue reproduced without Kove; restarting plasmashell resets it (see the README's Known issues).
 
 ## 0.4.0-alpha
 
