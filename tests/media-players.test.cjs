@@ -312,3 +312,21 @@ test('a browser whose URL is still being read waits, one with no URL at all is s
 test('a non-browser is never a preview', () => {
     assert.equal(M.isPreview(spotify({ url: 'https://www.youtube.com/' })), false);
 });
+
+// The island opens for something that happens in a player, never because a player appeared.
+test('announcesStatus: play, pause and stop count; a player settling from Stopped into Paused does not', () => {
+  assert.equal(M.announcesStatus(S.paused, S.playing, S), true);
+  assert.equal(M.announcesStatus(S.stopped, S.playing, S), true);
+  assert.equal(M.announcesStatus(S.playing, S.paused, S), true);
+  assert.equal(M.announcesStatus(S.playing, S.stopped, S), true);
+  assert.equal(M.announcesStatus(S.stopped, S.paused, S), false);
+  assert.equal(M.announcesStatus(S.playing, S.playing, S), false);
+});
+
+test('announcesTrack: only a change from one real track to another counts', () => {
+  assert.equal(M.announcesTrack('A', 'B'), true);
+  assert.equal(M.announcesTrack('', 'A'), false);
+  assert.equal(M.announcesTrack(undefined, 'A'), false);
+  assert.equal(M.announcesTrack('A', ''), false);
+  assert.equal(M.announcesTrack('A', 'A'), false);
+});

@@ -44,6 +44,19 @@ TestCase {
         verify(true);
     }
 
+    SignalSpy {
+        id: eventSpy
+
+        target: media
+        signalName: "mediaEvent"
+    }
+
+    function test_an_event_for_a_player_that_is_not_shown_is_not_announced() {
+        eventSpy.clear();
+        media.announceNow("no-such-player");
+        compare(eventSpy.count, 0);
+    }
+
     function test_position_polling_flag_is_just_an_input() {
         media.positionPolling = true;
         media.positionPolling = false;
