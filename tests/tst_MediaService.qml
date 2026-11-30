@@ -44,6 +44,26 @@ TestCase {
         verify(true);
     }
 
+    SignalSpy {
+        id: eventSpy
+
+        target: media
+        signalName: "mediaEvent"
+    }
+
+    function test_an_event_is_announced_only_for_the_shown_player() {
+        eventSpy.clear();
+        media.noteEvent("no-such-player");
+        wait(50);
+        compare(eventSpy.count, 0);
+        if (!media.hasPlayer)
+            skip("no player on this machine: the positive path needs one");
+        media.noteEvent("other-player");
+        media.noteEvent(media.player.objectName || media.player.identity);
+        compare(eventSpy.count, 0); // not before the bindings have settled
+        tryCompare(eventSpy, "count", 1);
+    }
+
     function test_position_polling_flag_is_just_an_input() {
         media.positionPolling = true;
         media.positionPolling = false;

@@ -245,11 +245,27 @@ Item {
         refreshLength();
         refreshPosition();
     }
-    // The island now shows a different player (or the first one): let the activity know.
+    // The revision handler runs before `player` has re-evaluated, so the length and position it read can belong to the
+    // previous player; read them again once the player itself has changed. A player appearing, going or being swapped
+    // announces nothing: the island opens only for something that happens in a player.
     onPlayerChanged: {
-        if (hasPlayer)
+        refreshLength();
+        refreshPosition();
+    }
+    // Players that had something happen since the last check, by key. Several can change in one turn (a browser pauses
+    // while Spotify starts), so each is noted and one deferred check asks about the shown one.
+    property var pendingEvents: ({})
+    function noteEvent(key) {
+        pendingEvents[key] = true;
+        Qt.callLater(service.announceShown);
+    }
+    // A turn after the event, so the bindings (shown, activity) have caught up with it.
+    function announceShown() {
+        const shown = player;
+        const happened = MediaPlayers.announcesShown(pendingEvents, shown ? (shown.objectName || shown.identity) : null);
+        pendingEvents = {};
+        if (happened)
             mediaEvent();
-
     }
     onHasPlayerChanged: syncIdle()
     onIsPlayingChanged: syncIdle()
@@ -349,30 +365,32 @@ Item {
             readonly property bool canPlay: entry.model.canPlay || false
             readonly property bool canPause: entry.model.canPause || false
 
+            // What the status and track were before the latest change, for MediaPlayers.announcesStatus / announcesTrack.
+            property int lastStatus: entry.playbackStatus
+            property string lastTrack: entry.track
+
             Component.onCompleted: service.noteStatus(entry.key, entry.playbackStatus)
             onPlaybackStatusChanged: {
+                const previous = lastStatus;
+                lastStatus = entry.playbackStatus;
                 service.noteStatus(entry.key, entry.playbackStatus);
                 service.revision++;
+                if (MediaPlayers.announcesStatus(previous, entry.playbackStatus, service.status))
+                    service.noteEvent(entry.key);
             }
-            onTrackChanged: service.revision++
+            onTrackChanged: {
+                const previous = lastTrack;
+                lastTrack = entry.track;
+                service.revision++;
+                if (MediaPlayers.announcesTrack(previous, entry.track))
+                    service.noteEvent(entry.key);
+            }
             onArtistChanged: service.revision++
             onAlbumChanged: service.revision++
             onArtUrlChanged: service.revision++
             onLengthChanged: service.revision++
             onIdentityChanged: service.revision++
         }
-    }
-
-    Connections {
-        function onPlaybackStatusChanged() {
-            service.mediaEvent();
-        }
-
-        function onTrackChanged() {
-            service.mediaEvent();
-        }
-
-        target: service.player
     }
 
     ArtworkCache {

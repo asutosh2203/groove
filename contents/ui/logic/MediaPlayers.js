@@ -134,6 +134,22 @@ function pick(candidates, status) {
     return best < 0 ? { "source": "none" } : { "source": "candidate", "index": best };
 }
 
+// Does a change in a player's playback status deserve the island's attention? Something happening in the player does
+// (play, pause, stop); a player that merely appeared and settled from Stopped into its restored Paused state does not.
+function announcesStatus(prev, next, status) {
+    return prev !== next && !(prev === status.stopped && next === status.paused);
+}
+
+// Did something happen in the shown player? `pending` holds the keys of the players that changed since the last check.
+function announcesShown(pending, shownKey) {
+    return !!pending && shownKey !== null && shownKey !== undefined && pending[shownKey] === true;
+}
+
+// A track change does; metadata arriving for a player that had no track yet (it just appeared) does not.
+function announcesTrack(prev, next) {
+    return String(prev || "").length > 0 && String(next || "").length > 0 && prev !== next;
+}
+
 // A player's activity record after its playback status was seen: { playing, startedAt, stoppedAt }. A player first
 // seen already playing starts at the discovery time; one first seen not playing has never been seen playing (0). A change
 // into Playing stamps startedAt, a change out of it stamps stoppedAt; seeing the same state again changes nothing.
