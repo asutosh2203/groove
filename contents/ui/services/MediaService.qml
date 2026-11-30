@@ -252,11 +252,19 @@ Item {
         refreshLength();
         refreshPosition();
     }
-    // Something happened in the player `key`: tell the owner once the bindings have caught up with it (a turn later), and
-    // only if that player is the one the island shows.
-    function announceNow(key) {
+    // Players that had something happen since the last check, by key. Several can change in one turn (a browser pauses
+    // while Spotify starts), so each is noted and one deferred check asks about the shown one.
+    property var pendingEvents: ({})
+    function noteEvent(key) {
+        pendingEvents[key] = true;
+        Qt.callLater(service.announceShown);
+    }
+    // A turn after the event, so the bindings (shown, activity) have caught up with it.
+    function announceShown() {
         const shown = player;
-        if (shown && (shown.objectName || shown.identity) === key)
+        const happened = MediaPlayers.announcesShown(pendingEvents, shown ? (shown.objectName || shown.identity) : null);
+        pendingEvents = {};
+        if (happened)
             mediaEvent();
     }
     onHasPlayerChanged: syncIdle()
@@ -368,14 +376,14 @@ Item {
                 service.noteStatus(entry.key, entry.playbackStatus);
                 service.revision++;
                 if (MediaPlayers.announcesStatus(previous, entry.playbackStatus, service.status))
-                    Qt.callLater(service.announceNow, entry.key);
+                    service.noteEvent(entry.key);
             }
             onTrackChanged: {
                 const previous = lastTrack;
                 lastTrack = entry.track;
                 service.revision++;
                 if (MediaPlayers.announcesTrack(previous, entry.track))
-                    Qt.callLater(service.announceNow, entry.key);
+                    service.noteEvent(entry.key);
             }
             onArtistChanged: service.revision++
             onAlbumChanged: service.revision++

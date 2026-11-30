@@ -330,3 +330,12 @@ test('announcesTrack: only a change from one real track to another counts', () =
   assert.equal(M.announcesTrack('A', ''), false);
   assert.equal(M.announcesTrack('A', 'A'), false);
 });
+
+test('announcesShown: only an event in the shown player counts, even when others changed in the same turn', () => {
+  assert.equal(M.announcesShown({ spotify: true }, 'spotify'), true);
+  assert.equal(M.announcesShown({ firefox: true, spotify: true }, 'spotify'), true);
+  assert.equal(M.announcesShown({ firefox: true }, 'spotify'), false);
+  assert.equal(M.announcesShown({ spotify: true }, null), false);
+  assert.equal(M.announcesShown({}, 'spotify'), false);
+  assert.equal(M.announcesShown(null, 'spotify'), false);
+});

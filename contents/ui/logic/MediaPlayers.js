@@ -140,6 +140,11 @@ function announcesStatus(prev, next, status) {
     return prev !== next && !(prev === status.stopped && next === status.paused);
 }
 
+// Did something happen in the shown player? `pending` holds the keys of the players that changed since the last check.
+function announcesShown(pending, shownKey) {
+    return !!pending && shownKey !== null && shownKey !== undefined && pending[shownKey] === true;
+}
+
 // A track change does; metadata arriving for a player that had no track yet (it just appeared) does not.
 function announcesTrack(prev, next) {
     return String(prev || "").length > 0 && String(next || "").length > 0 && prev !== next;
