@@ -13,7 +13,9 @@ Item {
     readonly property var snap: capsule ? app.timers.info(app.timers.lead.pid) : null
 
     ColumnLayout {
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
         anchors.leftMargin: T.compactInsetLeft
         anchors.rightMargin: T.compactInsetRight
         spacing: T.compactGap
