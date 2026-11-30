@@ -34,7 +34,7 @@ Kove is developed and tested on a desktop (Plasma 6.8, Wayland, one NVIDIA GPU d
 
 ## Known issues
 
-- **Memory growth on NVIDIA with Wayland.** On the NVIDIA proprietary driver under Wayland, plasmashell's memory can grow slowly (about 7 to 9 MB an hour on the development machine, driver 620.73.04) while anything on the panel repaints continuously: the idle face's weather icon, the music bars. It is an NVIDIA driver issue that we reproduced without Kove, in a plain Qt Quick window, and it does not appear with Mesa's software OpenGL, Qt's software renderer or Vulkan. Restarting plasmashell (`systemctl --user restart plasma-plasmashell.service`) resets it. A workaround that stopped the growth in our test window is the environment variable `__NV_DISABLE_EXPLICIT_SYNC=1` (for example in a script under `~/.config/plasma-workspace/env/`); it roughly doubled CPU in that test, **we tested it outside plasmashell only**, and it affects every program in the session. AMD and Intel GPUs are not affected to our knowledge, but they are not fully tested. Details and numbers: [docs/PERFORMANCE.md](docs/PERFORMANCE.md), reproduction: [docs/nvidia-repaint-repro/](docs/nvidia-repaint-repro/).
+- **Memory growth on NVIDIA with Wayland.** With NVIDIA's driver (open kernel modules, proprietary userspace) under Wayland, plasmashell's memory can grow slowly (about 7 to 9 MB an hour on the development machine, driver 620.73.04) while anything on the panel repaints continuously: the idle face's weather icon, the music bars. It is an NVIDIA driver issue that we reproduced without Kove, in a plain Qt Quick window, and it does not appear with Mesa's software OpenGL, Qt's software renderer or Vulkan. Restarting plasmashell (`systemctl --user restart plasma-plasmashell.service`) resets it. A workaround that stopped the growth in our test window is the environment variable `__NV_DISABLE_EXPLICIT_SYNC=1` (for example in a script under `~/.config/plasma-workspace/env/`); it roughly doubled CPU in that test, **we tested it outside plasmashell only**, and it affects every program in the session. AMD and Intel GPUs are not affected to our knowledge, but they are not fully tested. Details and numbers: [docs/PERFORMANCE.md](docs/PERFORMANCE.md), reproduction: [docs/nvidia-repaint-repro/](docs/nvidia-repaint-repro/).
 
 ## Languages
 
@@ -92,6 +92,8 @@ Details, limits (tmux, Flatpak) and uninstall: [integrations/claude-code/README.
 
 ## Install
 
+**Requirements:** KDE Plasma 6 (developed and tested on 6.8 under Wayland; X11 and other Plasma versions are untested) and Qt 6. No other widgets are needed.
+
 For the best visual result, install **Panel Colorizer** (`luisbocanegra.panel.colorizer`) first.
 
 Kove can run without Panel Colorizer in a normal Plasma panel, but Panel Colorizer is required for the included **Kove Panel** preset because the preset uses it to make the panel background fully transparent.
@@ -112,25 +114,22 @@ Use `--upgrade` instead of `--install` to update, then add **Kove** from Plasma'
 
 ### Manual Install (from a clone)
 
-Clone the repository and move into the project folder:
+Clone the repository and build the package from the project folder (`kpackagetool6 --install .` would copy the whole repository, including `.git`, the docs and the tests, into your plasmoids folder, so install the built archive instead):
 
 ```bash
 git clone https://github.com/asutosh2203/groove.git
 cd groove
-```
-
-From this folder:
-
-```bash
-kpackagetool6 --type Plasma/Applet --install .
+scripts/package.sh
+kpackagetool6 --type Plasma/Applet --install kove-*.plasmoid
 ```
 
 The package ID is `io.github.asutosh2203.kove`, separate from the upstream widget, so both can be installed side by side. The widget appears in the picker as **Kove**.
 
-If you reinstall after edits:
+If you reinstall after edits, build again and upgrade:
 
 ```bash
-kpackagetool6 --type Plasma/Applet --upgrade .
+scripts/package.sh
+kpackagetool6 --type Plasma/Applet --upgrade kove-*.plasmoid
 ```
 
 Then add the widget from Plasma's widget picker.
