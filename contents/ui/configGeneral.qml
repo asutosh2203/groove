@@ -274,6 +274,20 @@ KCM.SimpleKCM {
             }
         }
 
+        QQC2.Label {
+            Kirigami.FormData.label: i18n("Plasma's popups:")
+            text: i18n("Plasma can show its own popup for each notification too. Kove never changes your Plasma settings; popups are switched off per app in System Settings.")
+            wrapMode: Text.WordWrap
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 20
+            color: Kirigami.Theme.disabledTextColor
+        }
+
+        QQC2.Button {
+            text: i18n("Open notification settings")
+            icon.name: "preferences-desktop-notification"
+            onClicked: KCM.KCMLauncher.openSystemSettings("kcm_notifications")
+        }
+
         Kirigami.Separator {
             Kirigami.FormData.isSection: true
             Kirigami.FormData.label: i18n("Welcome tour")
