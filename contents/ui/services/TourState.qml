@@ -22,16 +22,16 @@ QtObject {
 
     property int step: 0
     readonly property bool pending: Tour.shouldShow({ "tourVersion": tour.storedVersion })
-    readonly property var view: Tour.view(tour.step)
+    readonly property var view: Tour.view(tour.step, tour.storedVersion)
     // { state, id }: whether the example page can be added, exists, or why not (StarterPresets.status).
     readonly property var example: StarterPresets.status(tour.storedPresets, tour.registry, { "locked": tour.presetsLocked, "draftKept": tour.draftKept })
 
     function next() {
-        tour.step = Tour.next(tour.step);
+        tour.step = Tour.next(tour.step, tour.storedVersion);
     }
 
     function back() {
-        tour.step = Tour.back(tour.step);
+        tour.step = Tour.back(tour.step, tour.storedVersion);
     }
 
     // Done and Skip both end the tour for this version.
