@@ -4,6 +4,8 @@ All notable user-facing changes should be documented here.
 
 ## Unreleased
 
+- **Notifications card in the welcome tour:** a new third card says Kove shows notifications and that Plasma can still show its own popup, with a button that opens System Settings (popups are switched off per app there). People who already finished the tour see only this card, once; the widget settings page has the same note and button. Kove never changes your Plasma settings (D-76).
+
 ## 0.4.0-alpha
 
 Work since 0.3.2 (the last upstream release) on the Kove fork. The first Kove release, an alpha.
