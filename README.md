@@ -113,7 +113,9 @@ Kove can run without Panel Colorizer in a normal Plasma panel, but Panel Coloriz
 
 Kove is on the KDE Store: https://store.kde.org/p/2383196/ (Plasma 6 Applets). The older "Dynamic Island" listing there is the upstream project, not this fork.
 
-**Get it:** download `kove-<version>.plasmoid` from the store page or the [releases page](https://github.com/asutosh2203/groove/releases), then follow "From a release" below.
+**Get it:** in Plasma, right-click the desktop or panel, choose *Add Widgets*, then *Get New Widgets*, and search for "Kove". Or download `kove-<version>.plasmoid` from the store page or the [releases page](https://github.com/asutosh2203/groove/releases) and install it with the commands in the next section.
+
+If Kove works for you, a rating on the store page helps others find it.
 
 ### From a release
 
