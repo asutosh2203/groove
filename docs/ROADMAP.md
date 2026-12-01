@@ -89,7 +89,7 @@ The decisions were in D-70 (feature freeze, now lifted); the steps are also in `
 - **Version:** `0.4.0` is in `metadata.json`; the tag is `v0.4.0-alpha` (alpha stays; it is the only suffix the release workflow accepts).
 - **Icon: done.** `contents/icon.svg`, referenced as `"Icon": "/icon.svg"` in `metadata.json` (a path inside `contents/`; seen working in the Widget Explorer on Plasma 6.8.3, and the About page needs Plasma 6.7 or newer).
 - **Languages:** English first. The README and this roadmap mark more languages as upcoming; the manifest i18n pipeline (Backlog) is what unblocks them.
-- **KDE Store listing: done (live 1 Dec 2026).** https://store.kde.org/p/2383196/ , a new entry (D-66) in Plasma 6 Applets with the description, release notes, a gallery of five pictures and the logo. Still to do: check that Plasma's Get New Widgets finds it, then say so in the README.
+- **KDE Store listing: done (live 1 Dec 2026).** https://store.kde.org/p/2383196/ , a new entry (D-66) in Plasma 6 Applets with the description, release notes, a gallery of five pictures and the logo. Plasma's Get New Widgets lists it (checked 1 Dec 2026) and the README points to it.
 - **Manifest i18n pipeline** (see Backlog): export the widget manifests' translatable text to the catalogue and back. Needed before translations, not before an English-only 0.4.0.
 - **Hybrid-laptop check: deferred.** With the GPU sensors subscribed, confirm the discrete GPU still runtime-suspends in offload mode.
   Not applicable on the development desktop, where the RTX 4060 drives the display (D-65 measured it `active` either way).
