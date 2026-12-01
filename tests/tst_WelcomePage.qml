@@ -31,6 +31,8 @@ Item {
         readonly property string tourDone: "Done"
         readonly property string tourAddExample: "Add an example page"
         readonly property string tourShowExample: "Show the example page"
+        readonly property string tourOpenNotificationSettings: "Open notification settings"
+        readonly property string tourOpenNotificationSettingsHint: "System Settings path"
     }
 
     Services.TourState {
@@ -47,10 +49,21 @@ Item {
     }
 
     QtObject {
+        id: launcher
+
+        property int launches: 0
+
+        function launchNotificationSettings() {
+            launches++;
+        }
+    }
+
+    QtObject {
         id: app
 
         readonly property var tour: tour
         readonly property var strings: strings
+        readonly property var launcher: launcher
         property bool reduceMotion: true
     }
 
@@ -110,7 +123,7 @@ Item {
         function test_firstStep() {
             verify(text("title:island"));
             verify(text("body:island"));
-            verify(text("1 of 5"));
+            verify(text("1 of 6"));
             verify(button("Next"));
             verify(button("Skip"));
             compare(button("Back"), null);
@@ -120,7 +133,7 @@ Item {
         function test_nextAndBack() {
             tap(button("Next"));
             verify(text("title:live"));
-            verify(text("2 of 5"));
+            verify(text("2 of 6"));
             verify(button("Back"));
             tap(button("Back"));
             verify(text("title:island"));
@@ -128,26 +141,26 @@ Item {
         }
 
         function test_lastStepHasDoneAndNoSkip() {
-            for (let i = 0; i < 4; ++i)
+            for (let i = 0; i < 5; ++i)
                 tap(button("Next"));
-            verify(text("5 of 5"));
+            verify(text("6 of 6"));
             verify(text("title:gestures"));
             compare(button("Next"), null);
             compare(button("Skip"), null);
             verify(button("Done"));
             tap(button("Done"));
             compare(testRoot.versions.length, 1);
-            compare(testRoot.versions[0], 1);
+            compare(testRoot.versions[0], 2);
         }
 
         function test_skipStoresTheVersion() {
             tap(button("Skip"));
             compare(testRoot.versions.length, 1);
-            compare(testRoot.versions[0], 1);
+            compare(testRoot.versions[0], 2);
         }
 
         function test_exampleButtonOnlyOnItsStep() {
-            for (let i = 0; i < 3; ++i) {
+            for (let i = 0; i < 4; ++i) {
                 compare(button("Add an example page"), null);
                 tap(button("Next"));
             }
@@ -156,7 +169,7 @@ Item {
         }
 
         function test_addExampleStoresOnePageAndGoesToIt() {
-            tour.step = 3;
+            tour.step = 4;
             tap(button("Add an example page"));
             compare(testRoot.stored.length, 1);
             compare(testRoot.pages.length, 1);
@@ -170,7 +183,7 @@ Item {
 
         function test_withTheExamplePageTheButtonOnlyGoesToIt() {
             tour.storedPresets = JSON.stringify({ "format": 2, "presets": [preset("p1"), preset("p2", "Essentials")] });
-            tour.step = 3;
+            tour.step = 4;
             verify(button("Show the example page"));
             compare(button("Add an example page"), null);
             tap(button("Show the example page"));
@@ -181,7 +194,7 @@ Item {
 
         function test_atTheCapTheButtonIsDisabledWithAHint() {
             tour.storedPresets = JSON.stringify({ "format": 2, "presets": [preset("p1"), preset("p2"), preset("p3")] });
-            tour.step = 3;
+            tour.step = 4;
             const add = button("Add an example page");
             verify(add);
             compare(add.enabled, false);
@@ -192,7 +205,7 @@ Item {
         }
 
         function test_refusalsShowTheirHint() {
-            tour.step = 3;
+            tour.step = 4;
             tour.presetsLocked = true;
             verify(text("hint:locked"));
             tour.presetsLocked = false;
@@ -206,24 +219,54 @@ Item {
         function test_longTextStaysInsideTheCard() {
             strings.padded = true;
             tour.storedPresets = JSON.stringify({ "format": 2, "presets": [preset("p1"), preset("p2"), preset("p3")] });
-            for (let step = 0; step < 5; ++step) {
+            for (let step = 0; step < 6; ++step) {
                 tour.step = step;
                 waitForRendering(page);
                 const body = all(page).find(item => typeof item.text === "string" && item.text.indexOf("body:") === 0);
                 const title = all(page).find(item => typeof item.text === "string" && item.text.indexOf("title:") === 0);
-                const last = button(step === 4 ? "Done" : "Next");
+                const last = button(step === 5 ? "Done" : "Next");
                 verify(body.lineCount <= 2, "body lines at step " + step);
                 compare(title.lineCount, 1);
                 verify(body.mapToItem(page, 0, body.height).y <= last.mapToItem(page, 0, 0).y, "body clears the buttons at step " + step);
                 verify(body.mapToItem(page, body.width, 0).x <= page.width, "body inside at step " + step);
                 const leftmost = all(page).filter(item => item.Accessible && item.Accessible.role === Accessible.Button && item.visible).reduce((min, item) => Math.min(min, item.mapToItem(page, 0, 0).x), page.width);
-                const counter = all(page).find(item => item.text === (step + 1) + " of 5");
+                const counter = all(page).find(item => item.text === (step + 1) + " of 6");
                 verify(counter.mapToItem(page, counter.width, 0).x <= leftmost, "counter clear of the buttons at step " + step);
                 const hint = all(page).find(item => typeof item.text === "string" && item.text.indexOf("hint:") === 0 && item.visible);
                 if (hint)
                     verify(hint.mapToItem(page, 0, 0).x >= counter.mapToItem(page, counter.width, 0).x, "hint clear of the counter");
             }
             strings.padded = false;
+        }
+
+        function test_theNotificationsCardIsThirdAndItsButtonOpensTheSettings() {
+            tour.step = 2;
+            verify(text("title:notifications"));
+            verify(text("3 of 6"));
+            const open = button("Open notification settings");
+            verify(open);
+            compare(open.Accessible.description, "System Settings path");
+            compare(button("Add an example page"), null);
+            tap(open);
+            compare(launcher.launches, 1);
+            compare(testRoot.versions.length, 0, "the tour stays open");
+            tour.step = 3;
+            compare(button("Open notification settings"), null);
+        }
+
+        function test_aUserWhoFinishedVersionOneSeesOnlyTheNewCard() {
+            tour.storedVersion = 1;
+            compare(tour.pending, true);
+            verify(text("title:notifications"));
+            verify(text("1 of 1"));
+            verify(button("Open notification settings"));
+            verify(button("Done"));
+            compare(button("Next"), null);
+            compare(button("Skip"), null);
+            compare(button("Back"), null);
+            tap(button("Done"));
+            compare(testRoot.versions.length, 1);
+            compare(testRoot.versions[0], 2);
         }
 
         function test_aStepChangeFadesAndSwapsThenNothingRuns() {
@@ -243,7 +286,7 @@ Item {
         }
 
         function test_theCounterIsCentredUnderTheIcon() {
-            const counter = all(page).find(item => item.text === "1 of 5");
+            const counter = all(page).find(item => item.text === "1 of 6");
             const tile = all(page).find(item => item.width === 44 && item.height === 44);
             verify(counter);
             verify(tile);
@@ -255,14 +298,14 @@ Item {
 
         function test_reducedMotionSwapsAtOnce() {
             const swap = findChild(page, "swap");
-            tour.step = 2;
+            tour.step = 3;
             verify(!swap.running);
             verify(text("title:deck"));
         }
 
         function test_retakeRestartsTheTourAndGoesToWelcome() {
-            tour.storedVersion = 1;
-            tour.step = 3;
+            tour.storedVersion = 2;
+            tour.step = 4;
             tour.retake();
             compare(tour.step, 0);
             compare(testRoot.versions.length, 1);
@@ -272,9 +315,9 @@ Item {
         }
 
         function test_aReplayStartsFromTheFirstStep() {
-            tour.storedVersion = 1;
+            tour.storedVersion = 2;
             compare(tour.pending, false);
-            tour.step = 3;
+            tour.step = 4;
             tour.storedVersion = 0;
             compare(tour.pending, true);
             compare(tour.step, 0);

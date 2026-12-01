@@ -558,6 +558,8 @@ QtObject {
             return i18n("Your island");
         case "live":
             return i18n("Live activities");
+        case "notifications":
+            return i18n("Notifications");
         case "deck":
             return i18n("The deck");
         case "customize":
@@ -575,6 +577,8 @@ QtObject {
             return i18n("Idle, Kove shows the time and weather. Click the time or weather for your calendar and forecast, or anywhere else on the island to open the deck. Choose Notch or Pill in the widget settings.");
         case "live":
             return i18n("Music, notifications, downloads, and Claude Code sessions take over the island while they run. Reply to a message right from its notification when the app offers a reply.");
+        case "notifications":
+            return i18n("Kove shows notifications here, and Plasma can still pop up its own too. Turn its popups off per app under \"Configure for Applications…\".");
         case "deck":
             return i18n("The capsule under the island moves between pages. Press and drag across it to scrub. Double-click the island to jump to the Control Center.");
         case "customize":
@@ -597,6 +601,8 @@ QtObject {
     readonly property string tourDone: i18n("Done")
     readonly property string tourAddExample: i18n("Add an example page")
     readonly property string tourShowExample: i18n("Show the example page")
+    readonly property string tourOpenNotificationSettings: i18n("Open notification settings")
+    readonly property string tourOpenNotificationSettingsHint: i18n("System Settings > Apps & Windows > Notifications > Configure for Applications…, then untick \"Show popups\" for each app")
 
     // Why the example page cannot be added, by StarterPresets.status; "" when it can.
     function tourExampleHint(state) {

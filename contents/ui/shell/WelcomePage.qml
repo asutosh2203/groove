@@ -16,6 +16,7 @@ Item {
     readonly property var step: page.tour.view
     readonly property bool exampleStep: page.step.id === "customize"
     readonly property string exampleState: page.tour.example.state
+    readonly property bool notificationsStep: page.step.id === "notifications"
     readonly property bool exampleUsable: page.exampleState === "ready" || page.exampleState === "exists"
     // What the card shows: it follows `step` after the fade-out, so the swap happens while the card is hidden.
     property var shown: page.tour.view
@@ -26,6 +27,7 @@ Item {
 
         property string text
         property bool primary: false
+        property string description
 
         signal clicked
 
@@ -39,6 +41,7 @@ Item {
         activeFocusOnTab: button.enabled
         Accessible.role: Accessible.Button
         Accessible.name: button.text
+        Accessible.description: button.description
         Accessible.onPressAction: button.clicked()
         Keys.onSpacePressed: button.clicked()
         Keys.onReturnPressed: button.clicked()
@@ -193,7 +196,7 @@ Item {
 
         PlasmaLabel {
             // Takes only the room the counter and the buttons leave, so a long translation elides instead of overlapping.
-            readonly property real room: page.width - counter.x - counter.width - 2 * T.padding - [example, skip, back, next].reduce((sum, b) => sum + (b.visible ? b.width + footer.spacing : 0), 0)
+            readonly property real room: page.width - counter.x - counter.width - 2 * T.padding - [notificationSettings, example, skip, back, next].reduce((sum, b) => sum + (b.visible ? b.width + footer.spacing : 0), 0)
 
             anchors.verticalCenter: parent.verticalCenter
             visible: page.exampleStep && !page.exampleUsable
@@ -211,6 +214,15 @@ Item {
             enabled: page.exampleUsable
             text: page.exampleState === "exists" ? page.strings.tourShowExample : page.strings.tourAddExample
             onClicked: page.tour.addExample()
+        }
+
+        TourButton {
+            id: notificationSettings
+
+            visible: page.notificationsStep
+            text: page.strings.tourOpenNotificationSettings
+            description: page.strings.tourOpenNotificationSettingsHint
+            onClicked: page.app.launcher.launchNotificationSettings()
         }
 
         TourButton {
