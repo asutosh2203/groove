@@ -5,6 +5,7 @@ All notable user-facing changes should be documented here.
 ## Unreleased
 
 - **Notifications card in the welcome tour:** a new third card says Kove shows notifications and that Plasma can still show its own popup, with a button that opens System Settings (popups are switched off per app there). People who already finished the tour see only this card, once; the widget settings page has the same note and button. Kove never changes your Plasma settings (D-76).
+- **Notices no longer erase each other:** when two notifications arrive almost together (for example a Normal one and a Critical one), the one displaced before you could see it now shows again after the first; a small "+N" says how many more were passed over (they stay in the Control Center), and the pop-in has a dismiss cross on hover (D-77).
 
 ## 0.4.0-alpha
 
