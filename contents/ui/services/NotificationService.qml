@@ -5,6 +5,7 @@ import QtQml.Models
 import org.kde.notificationmanager as NotificationManager
 import ".."
 import "../logic/NoticeDuration.js" as NoticeDuration
+import "../logic/NoticeQueue.js" as NoticeQueue
 import "../logic/NotificationOpen.js" as NotificationOpen
 import "../logic/Notifications.js" as Notif
 import "../logic/TextUtils.js" as TextUtils
@@ -30,6 +31,8 @@ Item {
     property bool popupTimerRunning: false
     // The Pomodoro timers (D-64), for the phase-end alert: its pop-in gets a Start button and a click opens the deck.
     property var timers: null
+    // The island is showing a pop-in (not the deck or the Control Center): only then is a displaced notice shown again (D-77).
+    property bool popupShowing: false
 
     // A newer notification is now the one being presented.
     signal noticeShown()
@@ -49,6 +52,9 @@ Item {
     // Identity of the notification the island is presenting as a temporary activity. History alone must not keep it alive.
     property var activeNoticeId: null
     property bool clearing: false
+    // D-77: the presented notice, the one displaced before it was seen (shown after it) and how many more were passed over.
+    property var queue: NoticeQueue.initial()
+    readonly property int moreCount: queue.more
     // A Low notification is never presented, so it is never an activity (D-38).
     readonly property bool activityActive: activityEnabled && noticeRowFor(activeNoticeId) >= 0 && Notif.kindShowsActivity(urgencyKind(noticeRowFor(activeNoticeId)))
     readonly property bool hasNotifications: count() > 0
@@ -180,22 +186,60 @@ Item {
         return Notif.isFresh(rowValue(row, NotificationManager.Notifications.CreatedRole, null), Date.now(), clearing);
     }
 
-    // A newer notification arrived: present it and (re)start its lifetime.
+    // A newer notification arrived: it is presented unless a Critical one is still showing (D-77), and the one it displaces
+    // waits for a second showing if it was not seen yet.
     function noticeArrived(row) {
         if (row === undefined || row < 0)
             return ;
         // A Low notification lands in the list only: it neither shows a popup nor replaces the one being presented.
-        if (!Notif.kindShowsActivity(urgencyKind(row)))
+        const kind = urgencyKind(row);
+        if (!Notif.kindShowsActivity(kind))
             return ;
-        activeNoticeId = rowValue(row, NotificationManager.Notifications.IdRole, null);
-        if (activeNoticeId === null)
+        const id = rowValue(row, NotificationManager.Notifications.IdRole, null);
+        if (id === null)
             return ;
+        const result = NoticeQueue.arrive(queue, { "id": id, "critical": kind === "critical", "nowMs": Date.now() });
+        queue = result.state;
+        if (result.present)
+            present(id);
+    }
+
+    function present(id) {
+        activeNoticeId = id;
         lifetimeTimer.restart();
         noticeShown();
     }
 
+    // Whether the notice parked in the slot can still be shown: still in the list, not dismissed in Plasma, still an
+    // activity, not held back by Do Not Disturb now, and the island still shows a pop-in (not the deck).
+    function slotShowable() {
+        const row = queue.slotId === null ? -1 : noticeRowFor(queue.slotId);
+        if (row < 0 || !popupShowing || rowValue(row, NotificationManager.Notifications.DismissedRole, false) === true)
+            return false;
+        const kind = urgencyKind(row);
+        return Notif.kindShowsActivity(kind) && (kind === "critical" || !NotificationManager.Server.inhibited);
+    }
+
+    // The presented notice ended: show the displaced one if it is still worth it, else drop the activity.
+    function advance(closePopup) {
+        const result = NoticeQueue.advance(queue, { "slotValid": slotShowable(), "nowMs": Date.now() });
+        queue = result.state;
+        if (result.present)
+            present(queue.presentedId);
+        else
+            dismissNotice(closePopup);
+    }
+
+    // The pop-in's cross: the same action as the Control Center's, then the next one shows (or the island closes).
+    function dismissRow(row) {
+        if (row < 0 || !rowValue(row, NotificationManager.Notifications.ClosableRole, true))
+            return ;
+        notifications.close(notifications.index(row, 0));
+    }
+
     // Drop the notification activity without touching media, jobs or history.
     function dismissNotice(closePopup) {
+        queue = NoticeQueue.reset();
         lifetimeTimer.stop();
         const wasShowing = activeNoticeId !== null;
         activeNoticeId = null;
@@ -206,7 +250,7 @@ Item {
     // dismiss its activity.
     function syncNotice() {
         if (activeNoticeId !== null && noticeRowFor(activeNoticeId) < 0)
-            dismissNotice(true);
+            advance(true);
     }
 
     // Asked when rows arrive, never from openTarget: that runs inside bindings, and the answer writes desktopEntryInfo.
@@ -258,6 +302,7 @@ Item {
             return false;
 
         if (isTimerAlert(row)) {
+            queue = NoticeQueue.reset();
             notifications.close(notifications.index(row, 0));
             timerAlertOpened();
             opened();
@@ -268,6 +313,7 @@ Item {
         if (target.kind === "none")
             return false;
 
+        queue = NoticeQueue.reset();
         const idx = notifications.index(row, 0);
         const plan = Notif.openPlan(target.kind, rowValue(row, NotificationManager.Notifications.ClosableRole, true) ? true : false);
         if (plan.invokeAction)
@@ -415,7 +461,7 @@ Item {
 
         duration: service.durationMs
         hold: service.holdLifetime
-        onTriggered: service.dismissNotice(service.popupTimerRunning)
+        onTriggered: service.advance(service.popupTimerRunning)
     }
 
     // Rows already in the history when the widget starts.

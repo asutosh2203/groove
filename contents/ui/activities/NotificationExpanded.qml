@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.notificationmanager as NotificationManager
 import ".."
 import "../controlcenter"
 import "../controlcenter/Tokens.js" as T
@@ -40,6 +41,9 @@ Item {
     // Clickable (D-31) is decided and handled for the whole island in main.qml; the glyph follows its hover state.
     readonly property bool timerAlert: hasNotification && app.notifications.isTimerAlert(notificationRow)
     readonly property bool clickable: hasNotification && app.notifications.clickable(notificationRow)
+    // The cross is the Control Center's, so it shows for the same rows (D-31, D-77).
+    readonly property bool dismissible: hasNotification && app.notifications.rowValue(notificationRow, NotificationManager.Notifications.ClosableRole, true) === true
+    readonly property int moreCount: app ? app.notifications.moreCount : 0
 
     Timer {
         interval: 30000
@@ -190,12 +194,25 @@ Item {
                     }
                 }
 
-                // Same slot rule as the Control Center rows: the age at rest, the open glyph on hover, no layout shift.
+                // How many more notifications this one displaced without their being shown (D-77); the list keeps them all.
+                PlasmaLabel {
+                    visible: notificationPage.moreCount > 0
+                    text: notificationPage.app ? notificationPage.app.strings.noticeMore(notificationPage.moreCount) : ""
+                    color: T.textTertiary
+                    font.pixelSize: T.fontCaption
+                    font.features: { "tnum": 1 }
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: notificationPage.app ? notificationPage.app.strings.noticeMoreName(notificationPage.moreCount) : ""
+                }
+
+                // Same slot rule as the Control Center rows: the age at rest, the open glyph and the cross on hover, no layout shift.
                 NotificationRowSlot {
-                    visible: notificationPage.ageText.length > 0 || notificationPage.clickable
+                    visible: notificationPage.ageText.length > 0 || notificationPage.clickable || notificationPage.dismissible
                     timeText: notificationPage.ageText
-                    revealed: notificationPage.app && notificationPage.app.noticeHovered
+                    revealed: notificationPage.app && notificationPage.app.popupHovered
                     clickable: notificationPage.clickable
+                    dismissible: notificationPage.dismissible
+                    onDismissRequested: notificationPage.app.notifications.dismissRow(notificationPage.notificationRow)
                     timeColor: "#6e707a"
                     iconColor: "#9a9ca6"
                 }

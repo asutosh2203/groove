@@ -682,6 +682,7 @@ PlasmoidItem {
         popupDurationMs: root.notificationPopupDurationMs
         fallbackAppName: translations.notificationFallback
         holdLifetime: root.holdNoticeLifetime
+        popupShowing: root.dialogVisible && root.popupMode === "activity"
         popupTimerRunning: activityPopupTimer.running
         timers: timerService
         onTimerAlertOpened: root.showDeck("click")
