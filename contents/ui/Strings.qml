@@ -590,6 +590,15 @@ QtObject {
         }
     }
 
+    // The pop-in's count of notifications it passed over (D-77): "+2", and its spoken form.
+    function noticeMore(n) {
+        return i18nc("How many more notifications arrived", "+%1", n);
+    }
+
+    function noticeMoreName(n) {
+        return i18np("%1 more notification", "%1 more notifications", n);
+    }
+
     function tourCounter(n, total) {
         return i18n("%1 of %2", n, total);
     }
