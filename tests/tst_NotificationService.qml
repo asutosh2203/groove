@@ -34,6 +34,8 @@ TestCase {
         dismissedWith = [];
         service.activeNoticeId = null;
         service.clearing = false;
+        service.queue = { "presentedId": null, "presentedCritical": false, "shownAt": 0, "slotId": null, "slotCritical": false, "more": 0 };
+        service.popupShowing = false;
     }
 
     function test_rows_outside_the_model_fall_back() {
@@ -78,6 +80,27 @@ TestCase {
         compare(service.activeNoticeId, null);
         compare(dismissedWith.length, 1);
         compare(dismissedWith[0][0], true);
+    }
+
+    // D-77: the queue itself is tested in tests/noticequeue.test.cjs; here only the service's use of it.
+    function test_ending_with_nothing_displaced_dismisses_and_clears_the_queue() {
+        service.activeNoticeId = "x";
+        service.queue = { "presentedId": "x", "presentedCritical": false, "shownAt": 0, "slotId": null, "slotCritical": false, "more": 3 };
+        service.advance(true);
+        compare(service.activeNoticeId, null);
+        compare(service.moreCount, 0);
+        compare(dismissedWith.length, 1);
+        compare(shown, 0);
+    }
+
+    function test_a_displaced_notice_that_left_the_list_is_not_shown_again() {
+        service.popupShowing = true;
+        service.activeNoticeId = "x";
+        service.queue = { "presentedId": "x", "presentedCritical": false, "shownAt": 0, "slotId": "id-that-is-not-in-the-model", "slotCritical": false, "more": 0 };
+        verify(!service.slotShowable());
+        service.advance(true);
+        compare(service.activeNoticeId, null);
+        compare(shown, 0);
     }
 
     function test_no_arrivals_while_clearing() {
