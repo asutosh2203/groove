@@ -38,6 +38,10 @@ Kove is developed and tested on a desktop (Plasma 6.8, Wayland, one NVIDIA GPU d
 
 - **Notifications can appear twice.** Kove shows notifications in the island, but Plasma can still draw its own popup, so each one may show twice. Kove never changes your Plasma settings. To keep only Kove's, open System Settings > Apps & Windows > Notifications > Configure for Applications…, choose an app and untick "Show popups". Plasma has no single switch for all apps, so repeat it per app; a newly installed app starts with popups on again. Moving the popups with Popup position under Configure for System… is a lighter alternative.
 
+## Feedback
+
+Found a bug or have an idea? Open a [GitHub issue](https://github.com/asutosh2203/groove/issues/new/choose), or leave a comment on the [KDE Store page](https://store.kde.org/p/2383196/). Kove is a one-person project, so there is no promise on response time. Please check the Known issues above first.
+
 ## Privacy and network use
 
 Kove collects nothing. It has no telemetry and no analytics, and it makes no network request of its own beyond the ones below (this describes Kove's code, not Plasma's or Qt's own components):
