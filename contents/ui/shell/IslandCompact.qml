@@ -39,17 +39,16 @@ Item {
         }
         property var wheelState: WheelStep.fresh()
 
-        // A named function: qmllint stops analysing a file with a `const` inside an arrow function.
+        function step(up) {
+            if (island.app.media.player && island.app.media.player.changeVolume)
+                island.app.media.player.changeVolume(up ? 0.04 : -0.04, true);
+            else
+                island.app.system.adjustVolume(up);
+        }
+
+        // The repeat loop lives in WheelStep: qmllint 6.12.0 (CI) silently stops analysing this file with it here.
         function scroll(dy) {
-            const r = WheelStep.feed(mouseArea.wheelState, dy, Date.now());
-            mouseArea.wheelState = r.state;
-            const up = r.steps > 0;
-            for (let i = Math.abs(r.steps); i > 0; i--) {
-                if (island.app.media.player && island.app.media.player.changeVolume)
-                    island.app.media.player.changeVolume(up ? 0.04 : -0.04, true);
-                else
-                    island.app.system.adjustVolume(up);
-            }
+            mouseArea.wheelState = WheelStep.run(mouseArea.wheelState, dy, Date.now(), mouseArea.step);
         }
 
         onWheel: wheel => mouseArea.scroll(wheel.angleDelta.y)

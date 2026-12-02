@@ -20,3 +20,11 @@ function feed(state, dy, now) {
     var steps = Math.trunc(rest / NOTCH) + 0; // + 0 turns -0 into 0
     return { state: { rest: rest - steps * NOTCH, at: now }, steps: steps };
 }
+
+// Calls step(up) once per whole step and returns the new state.
+function run(state, dy, now, step) {
+    var r = feed(state, dy, now);
+    for (var i = Math.abs(r.steps); i > 0; i--)
+        step(r.steps > 0);
+    return r.state;
+}

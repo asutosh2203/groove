@@ -45,3 +45,10 @@ test('a pause drops the leftover', () => {
 test('a big fast flick gives several steps', () => {
     assert.deepEqual(run([[360, 0]]), [3]);
 });
+
+test('run calls step once per whole step, in its direction', () => {
+    const calls = [];
+    const s = W.run(W.fresh(), -250, 0, (up) => calls.push(up));
+    assert.deepEqual(calls, [false, false]);
+    assert.equal(s.rest, -10);
+});
