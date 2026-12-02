@@ -148,6 +148,9 @@ PlasmoidItem {
         openHandoffTimer.stop();
         activityPopupTimer.stop();
         popupMode = mode;
+        // D-78: a deck opened over a pop-in still needs the deck-sized window (the capsule sits below the island).
+        if (mode === "deck")
+            deckWindowActive = true;
         if (!wasOpen) {
             deckWindowActive = mode === "deck";
             resumeDeck = false;
