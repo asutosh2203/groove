@@ -39,9 +39,10 @@ Item {
         }
         property var wheelState: WheelStep.fresh()
 
-        onWheel: (wheel) => {
-            const r = WheelStep.feed(wheelState, wheel.angleDelta.y, Date.now());
-            wheelState = r.state;
+        // A named function: qmllint stops analysing a file with a `const` inside an arrow function.
+        function scroll(dy) {
+            const r = WheelStep.feed(mouseArea.wheelState, dy, Date.now());
+            mouseArea.wheelState = r.state;
             const up = r.steps > 0;
             for (let i = Math.abs(r.steps); i > 0; i--) {
                 if (island.app.media.player && island.app.media.player.changeVolume)
@@ -50,6 +51,8 @@ Item {
                     island.app.system.adjustVolume(up);
             }
         }
+
+        onWheel: wheel => mouseArea.scroll(wheel.angleDelta.y)
     }
 
     NotchShape {
