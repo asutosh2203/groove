@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import ".."
 import "../weather"
 import "../controlcenter/Tokens.js" as T
+import "../logic/WheelStep.js" as WheelStep
 
 Item {
     id: island
@@ -36,11 +37,18 @@ Item {
             island.app.cancelClick();
             island.app.toggleControlCenter();
         }
+        property var wheelState: WheelStep.fresh()
+
         onWheel: (wheel) => {
-            if (island.app.media.player && island.app.media.player.changeVolume)
-                island.app.media.player.changeVolume(wheel.angleDelta.y > 0 ? 0.04 : -0.04, true);
-            else
-                island.app.system.adjustVolume(wheel.angleDelta.y > 0);
+            const r = WheelStep.feed(wheelState, wheel.angleDelta.y, Date.now());
+            wheelState = r.state;
+            const up = r.steps > 0;
+            for (let i = Math.abs(r.steps); i > 0; i--) {
+                if (island.app.media.player && island.app.media.player.changeVolume)
+                    island.app.media.player.changeVolume(up ? 0.04 : -0.04, true);
+                else
+                    island.app.system.adjustVolume(up);
+            }
         }
     }
 
