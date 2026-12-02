@@ -15,26 +15,28 @@ Item {
     // "", "searching", "short", "failed", "none" or "ready".
     property string status: ""
     property string query: ""
+    property var createRequest: () => new XMLHttpRequest()
 
     function submit(text) {
         pause.stop();
         search.query = text;
+        watchdog.release(true);
         if (!Geocoding.validQuery(text)) {
             search.results = [];
             search.status = text.trim().length === 0 ? "" : "short";
             return ;
         }
         search.status = "searching";
-        const request = new XMLHttpRequest();
+        const request = search.createRequest();
         request.onreadystatechange = () => search.finish(request, text);
         request.open("GET", Geocoding.url(text, Qt.locale().name));
         watchdog.watch(request);
         request.send();
     }
 
-    // A stale answer (the text changed since) is ignored.
+    // Only the watched request may answer: an aborted one also reaches DONE (D-78).
     function finish(request, text) {
-        if (request.readyState !== XMLHttpRequest.DONE || search.query !== text)
+        if (request.readyState !== XMLHttpRequest.DONE || watchdog.request !== request || search.query !== text)
             return ;
         watchdog.release(false);
         const rows = request.status === 200 ? Geocoding.parse(request.responseText) : null;
@@ -44,6 +46,7 @@ Item {
 
     // A pause in typing starts the search; Enter starts it at once.
     function typed(text) {
+        watchdog.release(true);
         search.query = text;
         search.results = [];
         search.status = "";
@@ -52,6 +55,7 @@ Item {
 
     function clear() {
         pause.stop();
+        watchdog.release(true);
         search.query = "";
         search.results = [];
         search.status = "";
