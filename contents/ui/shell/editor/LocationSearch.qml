@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../../controlcenter/Tokens.js" as T
 import "../../logic/Geocoding.js" as Geocoding
+import "../../services"
 
 // Open-Meteo place search for the settings form: the user types, the request runs on Enter or after a short pause, and
 // they pick a result (no GPS or IP guessing). One request at a time; the timer only runs between typing and the request.
@@ -25,12 +26,9 @@ Item {
         }
         search.status = "searching";
         const request = new XMLHttpRequest();
-        request.timeout = 15000;
         request.onreadystatechange = () => search.finish(request, text);
-        request.ontimeout = () => {
-            search.status = "failed";
-        };
         request.open("GET", Geocoding.url(text, Qt.locale().name));
+        watchdog.watch(request);
         request.send();
     }
 
@@ -38,6 +36,7 @@ Item {
     function finish(request, text) {
         if (request.readyState !== XMLHttpRequest.DONE || search.query !== text)
             return ;
+        watchdog.release(false);
         const rows = request.status === 200 ? Geocoding.parse(request.responseText) : null;
         search.results = rows === null ? [] : rows;
         search.status = rows === null ? "failed" : rows.length === 0 ? "none" : "ready";
@@ -59,6 +58,12 @@ Item {
     }
 
     readonly property string statusText: search.status === "searching" ? search.strings.editSearching : search.status === "short" ? search.strings.editSearchShort : search.status === "failed" ? search.strings.editSearchFailed : search.status === "none" ? search.strings.editSearchNone : ""
+
+    RequestWatchdog {
+        id: watchdog
+
+        onTimedOut: search.status = "failed"
+    }
 
     Timer {
         id: pause
