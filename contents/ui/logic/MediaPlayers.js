@@ -22,7 +22,8 @@ function isBrowserish(player) {
         return false;
 
     const name = (text(player.identity) + " " + text(player.desktopEntry)).toLowerCase();
-    return name.indexOf("vivaldi") !== -1 || name.indexOf("chromium") !== -1 || name.indexOf("chrome") !== -1 || name.indexOf("firefox") !== -1 || name.indexOf("browser") !== -1;
+    // D-78: short names ("edge", "opera", "zen") only count as whole words, so "Knowledge" or "operator" are not browsers.
+    return name.indexOf("vivaldi") !== -1 || name.indexOf("chromium") !== -1 || name.indexOf("chrome") !== -1 || name.indexOf("firefox") !== -1 || name.indexOf("browser") !== -1 || /(^|[^a-z])(edge|opera|zen|brave)([^a-z]|$)/.test(name);
 }
 
 const urlRecheckMs = 1500;
