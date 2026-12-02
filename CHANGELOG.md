@@ -6,6 +6,10 @@ All notable user-facing changes should be documented here.
 
 - **Notifications card in the welcome tour:** a new third card says Kove shows notifications and that Plasma can still show its own popup, with a button that opens System Settings (popups are switched off per app there). People who already finished the tour see only this card, once; the widget settings page has the same note and button. Kove never changes your Plasma settings (D-76).
 - **Notices no longer erase each other:** when two notifications arrive almost together (for example a Normal one and a Critical one), the one displaced before you could see it now shows again after the first; a small "+N" says how many more were passed over (they stay in the Control Center), and the pop-in has a dismiss cross on hover (D-77).
+- **Closed-island scroll:** a sideways scroll no longer lowers the volume, and a touchpad changes it one step per notch of travel instead of one step per tiny event (D-78).
+- **Deck over a pop-in:** double-clicking the island while a notification pop-in shows no longer cuts off the bottom of the deck and its page dots (D-78).
+- **Place search:** a search that never gets an answer now ends with "failed" after 15 seconds instead of waiting forever (D-78).
+- **Edge, Opera, Zen and Brave** are recognised as browsers for the media view (D-78).
 
 ## 0.4.0-alpha
 
