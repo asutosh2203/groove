@@ -79,7 +79,7 @@ Kove is English only for now. More languages are upcoming; the widget manifests'
 
 **Presets and widgets**
 - Presets are pages of widgets you arrange in an edit mode (entered from the Control Center's pencil): add, remove and reorder widgets, pick a page size (Small, Wide or Tall) and edit each widget's settings in a form generated from its manifest.
-- Built-in widgets: Clock, World Clock, Weather, Pomodoro (focus and break timer, optional Do Not Disturb during focus), System Monitor (CPU, GPU, RAM, temperatures, network and disk with a two-minute sparkline and optional hot alerts, read through KDE's sensor framework) and Claude Code (plan usage or spend, and recent sessions).
+- Built-in widgets: Clock, World Clock, Weather, Pomodoro (focus and break timer, optional Do Not Disturb during focus), System Monitor (CPU, GPU, RAM, temperatures, network and disk with a two-minute sparkline and optional hot alerts, read through KDE's sensor framework) and Claude Code (plan usage or spend, and recent sessions). More widgets are planned. If there's one you'd like to see, open a GitHub issue or leave a comment on the store page.
 - A fresh install has no presets; the deck is Live plus the Control Center. The first-run tour can add one optional example page, "Essentials".
 
 **Control Center**
@@ -217,7 +217,7 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input tests  
 scripts/package.sh                                             # build the installable archive
 ```
 
-Releases are built from `v*` tags; the numeric part of the tag must match `KPlugin.Version` in `metadata.json`, and `-alpha` is the only suffix the version check accepts (for example `v0.4.0-alpha` matches `0.4.0`). Tags with a suffix are published as prereleases. Design decisions are in [docs/DECISIONS.md](docs/DECISIONS.md); the widget system is described in [docs/WIDGET-ARCHITECTURE.md](docs/WIDGET-ARCHITECTURE.md).
+Releases are built from `v*` tags; the numeric part of the tag must match `KPlugin.Version` in `metadata.json`, and `-alpha` is the only suffix the version check accepts (for example `v0.4.1-alpha` matches `0.4.1`). Tags with a suffix are published as prereleases. Design decisions are in [docs/DECISIONS.md](docs/DECISIONS.md); the widget system is described in [docs/WIDGET-ARCHITECTURE.md](docs/WIDGET-ARCHITECTURE.md).
 
 ## Releases
 
