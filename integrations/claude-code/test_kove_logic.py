@@ -382,6 +382,19 @@ class StuckTest(unittest.TestCase):
         self.send("Stop", 28, bg_subagents=0)
         self.assertEqual(self.h.sessions["s"].state, "done")
 
+    def test_background_count_without_a_tracked_subagent_is_done(self):
+        self.prompt(0)  # the SubagentStart was missed: nothing could ever end the wait
+        self.send("Stop", 4, bg_subagents=1)
+        self.assertEqual(self.h.sessions["s"].state, "done")
+
+    def test_one_done_ping_per_turn_with_a_background_subagent(self):
+        self.prompt(0)
+        self.send("SubagentStart", 3, agent_id="a")
+        self.assertEqual(len(self.send("Stop", 40, bg_subagents=1, last_assistant_message="Started it.")), 1)
+        self.assertEqual(self.send("SubagentStop", 90, agent_id="a"), [])
+        self.send("UserPromptSubmit", 90.1)  # the report-back is a new turn with its own clock
+        self.assertEqual(self.send("Stop", 92, bg_subagents=0, last_assistant_message="It is done."), [])
+
     def test_background_subagent_that_never_reports_expires(self):
         self.background()
         self.now = 6

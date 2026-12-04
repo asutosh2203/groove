@@ -253,7 +253,8 @@ class Session:
             self.tasks[str(ev.get("task_id"))]["status"] = "completed"
         elif kind == "Stop":
             self.running = {}
-            self.background = bool(_number(ev.get("bg_subagents")))  # IDLE_TIMEOUT still drops one that never reports
+            # only a tracked subagent can end the wait; IDLE_TIMEOUT still drops one that never reports
+            self.background = bool(_number(ev.get("bg_subagents")) and self.subagents)
             if not self.background:
                 self.state, self.done_until, self.subagents = "done", now + DONE_LINGER, {}
             self.last_message = first_sentence(ev.get("last_assistant_message"))
