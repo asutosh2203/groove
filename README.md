@@ -24,7 +24,7 @@ Kove is a fork of [Manu028's kde-plasma-dynamic-island](https://github.com/manu0
 
 ## First run
 
-The first time you open the island, the deck opens on a short welcome tour: six cards on the island, live activities, notifications, the deck, customizing it and the gestures. The notifications card has a button that opens System Settings. Skip it or finish it and it does not come back; the small "?" button beside the pencil in the Control Center (or "Show the welcome tour again" in the widget settings) replays it. The tour's fifth card has an optional "Add an example page" button that creates one page named Essentials (Clock, Weather, Pomodoro, System Monitor). Nothing is created unless you press it. Weather shows "Set a location" until you choose a city under **Idle display** in the widget settings.
+The first time you open the island, the deck opens on a short welcome tour: six cards on the island, live activities, notifications, the deck, customizing it and the gestures. The notifications card has a button that opens System Settings. Skip it or finish it and it does not come back; the small help button beside the pencil in the Control Center (or "Show the welcome tour again" in the widget settings) replays it. The tour's fifth card has an optional "Add an example page" button that creates one page named Essentials (Clock, Weather, Pomodoro, System Monitor). Nothing is created unless you press it. Weather shows "Set a location" until you choose a city under **Idle display** in the widget settings.
 
 ## Instability warning
 
@@ -68,12 +68,12 @@ Kove is English only for now. More languages are upcoming; the widget manifests'
 
 **Media, notifications, jobs**
 - MPRIS media controls: previous, play/pause, next, album art, animated audio bars, track and artist, a progress bar with elapsed time (elapsed time alone when a browser publishes no track length), and player volume when exposed. The mute button mutes the default audio output, because MPRIS has no mute.
-- Plasma notifications with app icons, images and thumbnails, multi-line previews, an unread indicator and retained history. Clicking one opens the live action, else its URL, else the app. A notification that offers a reply action shows an inline reply field when you hover it.
+- Plasma notifications with app icons, images and thumbnails, multi-line previews, an unread indicator and retained history. Clicking one opens the live action, else its URL, else the app. A notification that offers a reply action shows an inline reply field when you hover it. When notifications arrive almost together, one that was replaced before you could see it shows again afterwards, and a normal one does not cut a critical one short; a small "+N" counts others that were passed over (they stay in the Control Center), and a pop-in you can close shows a dismiss cross on hover.
 - Jobs and downloads from Plasma's job tracker, with progress and pause, resume and cancel when the source supports it. Firefox downloads show up only with the Plasma Integration browser extension and the `plasma-browser-integration` package installed.
 - Kove's own pop-ins respect Plasma's Do Not Disturb (critical ones still show).
 
 **Controls**
-- Left click on the idle face's time or weather opens the calendar or forecast; anywhere else on an idle island it opens the deck. With something running it opens the Live page (or the activity popup for a notification or keyboard-layout announcement). Double click opens the Control Center. Middle click plays or pauses media. Scroll changes the active player's volume, or the system volume when no player exists.
+- Left click on the idle face's time or weather opens the calendar or forecast; anywhere else on an idle island it opens the deck. With something running it opens the Live page (or the activity popup for a notification or keyboard-layout announcement). Double click opens the Control Center. Middle click plays or pauses media. Scroll changes the active player's volume, or the system volume when no player exists, one step per mouse-wheel notch; sideways scrolling does nothing.
 - The deck is a row of pages: Live (only while something runs), up to three presets, and the Control Center. A small capsule under the island moves between pages; you can also press and drag across it. Esc or a click outside closes the deck.
 - Popups stay within the nearest display.
 
