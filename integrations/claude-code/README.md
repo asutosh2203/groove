@@ -23,6 +23,15 @@ Shows your Claude Code sessions in the island as a native Live activity, and sen
   `KOVE_CLAUDE_DONE_MIN_SECONDS` (default 30) with Claude's first sentence. Clicking one raises the same window when Kove is running.
 - There are **no approve/reject buttons** in v1; that is deliberately deferred.
 
+## When a tile goes away (D-79)
+- **A turn ends:** Done for 10 s, then gone. A late event cannot bring it back; a new prompt, a tool call or a request for you can.
+- **You interrupt (Esc, Ctrl-C), also on a permission prompt:** Claude Code runs no hook for this, so the aggregator reads the
+  end of the transcript (see Privacy). The tile disappears within about 25 s, with no Done and no notification.
+- **The process dies or its window is closed:** gone within about 15 s.
+- **Background subagents:** the tile stays working until they finish. A background shell command shows Done, then a new turn
+  when it ends.
+- **Anything else that goes silent:** dropped after 10 minutes. A request waiting for you has no time limit.
+
 ## Install
 Needs `python-dbus` and PyGObject (Arch `python-dbus python-gobject`, Debian/Ubuntu `python3-dbus python3-gi`, Fedora
 `python3-dbus python3-gobject`, openSUSE `python3-dbus-python python3-gobject`). `./install.sh` copies the scripts to
@@ -64,6 +73,11 @@ status-line payload, which Claude Code pipes to a `statusLine` command on every 
 - **Cost:** about 15 ms per render, and a report is sent only when a value changed, at most once per 2 s per session.
 
 ## Privacy
+**The transcript's last entry is read (D-79).** An interrupt leaves no hook, only a line in the session's transcript. While a
+session is working or waiting and has been quiet for 10 s, the aggregator reads at most the last 256 KB of that transcript
+(only a `.jsonl` file under `~/.claude/projects`, or `$CLAUDE_CONFIG_DIR`) and checks whether the last entry is "interrupted by
+user". Nothing from the file is stored, logged or sent anywhere.
+
 Command text, file names, the task list and Claude's message are held in memory to be displayed; none of it is written to
 disk or to the logs (`${XDG_STATE_HOME:-~/.local/state}/kove/claude-code.log` carries error types only). The aggregator also
 records each session's process ids (no names or command lines) so Kove can find the right window. The "needs your OK" and

@@ -6,8 +6,10 @@ import socket
 import sys
 
 SPAWN_ON = ("SessionStart", "UserPromptSubmit")
+WHERE_ON = SPAWN_ON + ("PreToolUse", "PermissionRequest")  # every event that may create a session
+SHELLS = ("sh", "bash", "dash", "zsh", "fish")
 KEEP = ("session_id", "cwd", "hook_event_name", "tool_name", "tool_input", "notification_type", "message",
-        "task_id", "task_subject", "tool_use_id", "agent_id", "agent_type", "last_assistant_message")
+        "task_id", "task_subject", "tool_use_id", "agent_id", "agent_type", "last_assistant_message", "transcript_path")
 
 
 FLATPAK_INFO = os.environ.get("KOVE_FLATPAK_INFO", "/.flatpak-info")  # overridable so tests can fake a sandbox
@@ -87,6 +89,33 @@ def ancestors(pid, proc="/proc"):
     return chain
 
 
+def stat_fields(pid, proc="/proc"):
+    """(command name, state, parent pid, start time) of a process, or None when it is gone."""
+    try:
+        with open("%s/%d/stat" % (proc, pid)) as f:
+            stat = f.read()
+        rest = stat.rsplit(")", 1)[1].split()
+        return stat[stat.index("(") + 1:stat.rindex(")")], rest[0], int(rest[1]), int(rest[19])
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def owner(chain, proc="/proc"):
+    """[pid, start time] of Claude itself: the nearest ancestor that is not a shell running the hook. None if unknown."""
+    for pid in chain:
+        st = stat_fields(pid, proc)
+        if st is None:
+            return None
+        if st[0] not in SHELLS:
+            return [pid, st[3]]
+    return None
+
+
+def background_subagents(tasks):
+    """How many of a Stop's background_tasks are subagents still running."""
+    return sum(1 for t in tasks if isinstance(t, dict) and t.get("type") == "subagent" and t.get("status") == "running") if isinstance(tasks, list) else 0
+
+
 def where():
     ppid = os.getppid()
     try:
@@ -111,8 +140,12 @@ def main():
     usage = usage_windows(ev)
     if usage:  # not in Claude Code's hook payloads today; a future one that carries rate_limits reports with no change here
         msg["usage"] = usage
-    if msg.get("hook_event_name") in SPAWN_ON:
+    if msg.get("hook_event_name") == "Stop":
+        msg["bg_subagents"] = background_subagents(ev.get("background_tasks"))
+    if msg.get("hook_event_name") in WHERE_ON:
         msg["pids"], msg["scope"] = where()
+        if not os.path.exists(FLATPAK_INFO):  # sandbox pids mean nothing to the aggregator
+            msg["owner"] = owner(msg["pids"])
     data = json.dumps(msg).encode()
     try:
         s = socket.socket(socket.AF_UNIX)

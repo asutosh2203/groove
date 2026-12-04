@@ -5,12 +5,13 @@ The first event arrives on stdin from the spawning hook; later ones over the soc
 import json
 import os
 import socket
+import stat
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kove_logic as L
-from kove_hook import log, sock_path
+from kove_hook import log, sock_path, stat_fields
 
 BUS_NAME = "io.github.asutosh2203.Kove.Agents"
 OBJ_PATH = "/io/github/asutosh2203/Kove/Agents"
@@ -18,6 +19,32 @@ IFACE = "io.github.asutosh2203.Kove.Agents1"
 IDLE_EXIT = float(os.environ.get("KOVE_CLAUDE_IDLE_EXIT_SECONDS", "60"))
 DRY = os.environ.get("KOVE_TEST_NO_NOTIFY") == "1"  # tests only: no real notification
 DONE_MIN = float(os.environ.get("KOVE_CLAUDE_DONE_MIN_SECONDS", "30"))
+TAIL = 262144  # bytes read from the end of a transcript, never more
+PROJECTS = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), "projects")
+
+
+def started_at(pid):
+    """A live process's start time; None for a gone or zombie one."""
+    st = stat_fields(pid)
+    return None if st is None or st[1] == "Z" else st[3]
+
+
+def interrupted_at(path, root=PROJECTS):
+    """D-79. The path comes from a hook payload, so only a regular .jsonl file under Claude's projects folder is opened.
+    The bytes are looked at here and dropped: nothing from them is kept, logged or sent."""
+    try:
+        real = os.path.realpath(path)
+        if not real.endswith(".jsonl") or not real.startswith(os.path.realpath(root) + os.sep):
+            return None
+        fd = os.open(real, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as f:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode):
+                return None
+            f.seek(max(0, info.st_size - TAIL))
+            return L.interrupt_time(f.read(TAIL))
+    except (OSError, ValueError):
+        return None
 
 
 def forward(data):
@@ -46,7 +73,7 @@ def main():
     if bus.request_name(BUS_NAME, dbus.bus.NAME_FLAG_DO_NOT_QUEUE) != dbus.bus.REQUEST_NAME_REPLY_PRIMARY_OWNER:
         return forward(first)
 
-    hub, last, routes, timer = L.Hub(DONE_MIN), [None], L.Routes(), [None]
+    hub, last, routes, timer = L.Hub(DONE_MIN, started_at, interrupted_at), [None], L.Routes(), [None]
 
     def notifier():
         return dbus.Interface(bus.get_object("org.freedesktop.Notifications", "/org/freedesktop/Notifications"),
@@ -135,7 +162,7 @@ def main():
         return False
 
     def schedule():
-        """One wakeup, at the next expiry or the idle exit; none at all while only waiting sessions remain."""
+        """One wakeup, at the next expiry, live-session check or idle exit."""
         if timer[0] is not None:
             GLib.source_remove(timer[0])
             timer[0] = None

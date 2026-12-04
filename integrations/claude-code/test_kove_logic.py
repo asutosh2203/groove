@@ -128,6 +128,7 @@ class T(unittest.TestCase):
 
     def test_subagent_tools_do_not_drive_the_timer_and_stop_clears(self):
         h = Hub()
+        h.handle(self.ev("UserPromptSubmit"), 1)
         self.bash(h, "t1", "sleep 60", 10, agent_id="a1")
         self.assertEqual(self.snap(h)["toolStartedAt"], 0)
         self.bash(h, "t2", "make", 20)
@@ -164,6 +165,7 @@ class T(unittest.TestCase):
 
     def test_subagents_tracked_and_bounded(self):
         h = Hub()
+        h.handle(self.ev("UserPromptSubmit"), 0)
         h.handle(self.ev("SubagentStart", agent_id="a1", agent_type="Explore"), 1)
         h.handle(self.ev("SubagentStart", agent_id="a2", agent_type="Plan"), 2)
         self.assertEqual(self.snap(h)["subagents"], [{"id": "a1", "type": "Explore"}, {"id": "a2", "type": "Plan"}])
@@ -237,6 +239,7 @@ class T(unittest.TestCase):
         s = self.snap(h)
         self.assertEqual((s["done"], s["total"], s["task"]), (1, 2, "B"))
         g = Hub()
+        g.handle(self.ev("UserPromptSubmit"), 0)
         g.handle(self.ev("TaskCreated", task_id="1", task_subject="A"), 1)
         g.handle(self.ev("TaskCreated", task_id="2", task_subject="B"), 1)
         g.handle(self.ev("TaskCompleted", task_id="1"), 2)
@@ -249,6 +252,7 @@ class T(unittest.TestCase):
         self.assertFalse(h.tick(10.9))
         self.assertTrue(h.tick(11))
         self.assertEqual(h.snapshot()["sessions"], [])
+        h.handle(self.ev("PreToolUse", tool_name="Read", tool_input={}), 20)
         h.handle(self.ev("Stop", last_assistant_message="x."), 20)
         h.handle(self.ev("PreToolUse", tool_name="Read", tool_input={}), 21)  # straggler
         self.assertEqual(self.snap(h)["state"], "done")
@@ -298,7 +302,169 @@ class T(unittest.TestCase):
         self.assertNotIn(secret, " ".join(logged))
 
 
+class StuckTest(unittest.TestCase):
+    """D-79: the event sequences recorded from Claude Code 2.1.330/2.1.332."""
+
+    def setUp(self):
+        self.procs, self.marks = {10: 111}, {}
+        self.h = Hub(started_at=self.procs.get, interrupted_at=self.marks.get)
+
+    def send(self, kind, now, **kw):
+        return self.h.handle(dict(hook_event_name=kind, session_id="s", cwd="/p/x", **kw), now)
+
+    def prompt(self, now):
+        self.send("UserPromptSubmit", now, transcript_path="t", pids=[10, 1], owner=[10, 111])
+
+    def run_until(self, end):
+        """Wakes the hub only at its own deadlines, as the daemon does."""
+        for _ in range(1000):
+            due = self.h.deadline(self.now, 60)
+            if due is None or due > end:
+                break
+            self.now = due
+            self.h.tick(due)
+            if not self.h.sessions:
+                break
+        return [s["state"] for s in self.h.snapshot()["sessions"]]
+
+    def test_interrupts_drop_silently_within_the_check(self):
+        for events in ([], [("PreToolUse", {"tool_name": "Bash", "tool_use_id": "t", "tool_input": {"command": "sleep 60"}})],
+                       [("PermissionRequest", {"tool_name": "Bash"}), ("Notification", {"notification_type": "permission_prompt"})]):
+            self.setUp()
+            self.prompt(100)
+            for i, (kind, kw) in enumerate(events):
+                self.send(kind, 101 + i * 6, **kw)
+            self.marks["t"], self.now = 110, 110
+            self.assertEqual(self.run_until(110 + QUIET + CHECK_EVERY), [], events)
+
+    def test_permission_prompt_does_not_answer_the_request(self):
+        self.prompt(0)
+        self.send("PermissionRequest", 1, tool_name="Bash")
+        self.assertEqual(self.send("Notification", 7, notification_type="permission_prompt"), [])
+        self.now = 7
+        self.assertEqual(self.run_until(5000), ["waiting"])  # no marker, live process: it keeps waiting
+
+    def test_late_events_never_revive(self):
+        self.prompt(0)
+        self.send("Stop", 5)
+        self.h.tick(16)
+        for kind, kw in (("SubagentStop", {"agent_id": "a"}), ("PostToolUse", {}), ("PostToolUseFailure", {}), ("Stop", {}),
+                         ("SubagentStart", {"agent_id": "a"}), ("PreToolUse", {"agent_id": "a", "tool_name": "Bash"}),
+                         ("Notification", {"notification_type": "agent_completed"}), ("TaskCompleted", {"task_id": "1"})):
+            self.send(kind, 20, **kw)
+            self.assertEqual(self.h.sessions, {}, kind)
+        for kind, kw in (("PreToolUse", {"tool_name": "Read"}), ("PermissionRequest", {}),
+                         ("Notification", {"notification_type": "elicitation_dialog"}), ("UserPromptSubmit", {})):
+            self.h.sessions.clear()
+            self.send(kind, 30, **kw)
+            self.assertEqual(len(self.h.sessions), 1, kind)
+
+    def test_a_request_during_the_linger_revives(self):
+        self.prompt(0)
+        self.send("Stop", 5)
+        self.send("PermissionRequest", 6)
+        self.h.tick(100)
+        self.assertEqual(self.h.sessions["s"].state, "waiting")
+
+    def background(self):
+        self.prompt(0)
+        self.send("SubagentStart", 3, agent_id="a", agent_type="general-purpose")
+        self.send("Stop", 4, bg_subagents=1)
+        self.send("SubagentStop", 5, agent_id="internal")  # an untracked one changes nothing
+        self.send("PreToolUse", 6, agent_id="a", tool_name="Bash")
+        self.assertEqual(self.h.sessions["s"].state, "working")
+
+    def test_background_subagent_keeps_working_until_it_stops(self):
+        self.background()
+        self.send("SubagentStop", 26, agent_id="a")
+        self.assertEqual(self.h.sessions["s"].state, "done")
+        self.send("UserPromptSubmit", 26.1)
+        self.send("Stop", 28, bg_subagents=0)
+        self.assertEqual(self.h.sessions["s"].state, "done")
+
+    def test_background_subagent_that_never_reports_expires(self):
+        self.background()
+        self.now = 6
+        self.assertEqual(self.run_until(6 + IDLE_TIMEOUT - 1), ["working"])
+        self.h.tick(6 + IDLE_TIMEOUT + 1)
+        self.assertEqual(self.h.sessions, {})
+
+    def test_dead_process_drops_and_unknown_owner_does_not(self):
+        self.prompt(0)
+        del self.procs[10]
+        self.now = 1
+        self.assertEqual(self.run_until(1 + CHECK_EVERY), [])
+        for owner in (None, [99, 5], [10, 222]):  # absent, a sandbox's pid, a reused pid
+            self.setUp()
+            self.send("UserPromptSubmit", 0, pids=[99], owner=owner)
+            self.now = 1
+            self.assertEqual(self.run_until(500), ["working"], owner)
+            self.assertIsNone(self.h.next_check)
+
+    def test_old_marker_long_tool_and_countdown_survive(self):
+        self.marks["t"] = 50  # an interrupt of the turn before this one
+        self.prompt(100)
+        self.send("PreToolUse", 101, tool_name="Bash", tool_use_id="t", tool_input={"command": "sleep 5m"})
+        self.now = 101
+        self.assertEqual(self.run_until(400), ["working"])
+        self.assertEqual(self.h.snapshot()["sessions"][0]["countdown"]["total"], 300)
+        del self.marks["t"]  # no transcript, or a format we do not know
+        self.assertEqual(self.run_until(600), ["working"])
+
+    def test_no_check_without_a_live_session(self):
+        self.assertEqual(self.h.deadline(0, 60), 60)
+        self.prompt(1)
+        self.send("Stop", 2)
+        self.assertEqual(self.h.deadline(2, 60), 2 + DONE_LINGER)
+
+
+class TranscriptTest(unittest.TestCase):
+    AT = "2026-12-04T21:55:04.500Z"
+
+    def line(self, kind, content, **kw):
+        return json.dumps(dict(type=kind, timestamp=self.AT, message={"content": content}, **kw)).encode() + b"\n"
+
+    def marker(self, text="[Request interrupted by user]", **kw):
+        return self.line("user", [{"type": "text", "text": text}], **kw)
+
+    def test_marker_is_the_last_conversation_entry(self):
+        books = b'{"type": "cost-state"}\n{"type": "last-prompt"}\n'
+        for m in INTERRUPT_MARKERS:
+            self.assertAlmostEqual(interrupt_time(b"half a li\n" + self.marker(m) + books), 1796421304.5)
+        for tail in (b"", b"garbage", self.marker() + b"{cut", self.marker() + self.line("assistant", []),
+                     self.marker() + self.line("user", "go on"), self.line("user", "[Request interrupted by user]"),
+                     self.marker("[Request interrupted by user] and more"), self.marker(isSidechain=True), b"[1]\n",
+                     b'{"type": "user"}\n', self.line("assistant", [{"type": "tool_use"}])):
+            self.assertIsNone(interrupt_time(tail), tail)
+
+    def test_only_a_regular_transcript_under_projects_is_read(self):
+        import kove_daemon as D
+        root, other = tempfile.mkdtemp(), tempfile.mkdtemp()
+        good, outside = os.path.join(root, "a.jsonl"), os.path.join(other, "a.jsonl")
+        for p in (good, outside, os.path.join(root, "a.txt")):
+            with open(p, "wb") as f:
+                f.write(b"x" * (2 * D.TAIL) + b"\n" + self.marker())  # only the tail is read
+        os.symlink(outside, os.path.join(root, "link.jsonl"))
+        os.mkfifo(os.path.join(root, "pipe.jsonl"))
+        self.assertIsNotNone(D.interrupted_at(good, root))
+        for p in (outside, os.path.join(root, "a.txt"), os.path.join(root, "link.jsonl"), os.path.join(root, "pipe.jsonl"),
+                  os.path.join(root, "..", os.path.basename(other), "a.jsonl"), os.path.join(root, "none.jsonl"), root, "\0.jsonl"):
+            self.assertIsNone(D.interrupted_at(p, root), p)
+
+
 class HookTest(unittest.TestCase):
+    def test_owner_skips_shells(self):
+        import kove_hook
+        proc = tempfile.mkdtemp()
+        for pid, comm in ((40, "sh"), (30, "claude")):
+            os.mkdir(os.path.join(proc, str(pid)))
+            with open(os.path.join(proc, str(pid), "stat"), "w") as f:
+                f.write("%d (%s) S 1 %s %d 0" % (pid, comm, " ".join("0" * 17), 700 + pid))
+        self.assertEqual(kove_hook.owner([40, 30], proc), [30, 730])
+        self.assertIsNone(kove_hook.owner([99], proc))
+        self.assertEqual(kove_hook.background_subagents([{"type": "subagent", "status": "running"}, {"type": "shell", "status": "running"}, 1]), 1)
+        self.assertEqual(kove_hook.background_subagents(None), 0)
+
     def test_ancestors_stop_before_systemd(self):
         import kove_hook
         proc = tempfile.mkdtemp()
