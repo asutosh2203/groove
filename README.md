@@ -24,7 +24,7 @@ Kove is a fork of [Manu028's kde-plasma-dynamic-island](https://github.com/manu0
 
 ## First run
 
-The first time you open the island, the deck opens on a short welcome tour: six cards on the island, live activities, notifications, the deck, customizing it and the gestures. The notifications card has a button that opens System Settings. Skip it or finish it and it does not come back; the small "?" button beside the pencil in the Control Center (or "Show the welcome tour again" in the widget settings) replays it. The tour's fifth card has an optional "Add an example page" button that creates one page named Essentials (Clock, Weather, Pomodoro, System Monitor). Nothing is created unless you press it. Weather shows "Set a location" until you choose a city under **Idle display** in the widget settings.
+The first time you open the island, the deck opens on a short welcome tour: six cards on the island, live activities, notifications, the deck, customizing it and the gestures. The notifications card has a button that opens System Settings. Skip it or finish it and it does not come back; the small help button beside the pencil in the Control Center (or "Show the welcome tour again" in the widget settings) replays it. The tour's fifth card has an optional "Add an example page" button that creates one page named Essentials (Clock, Weather, Pomodoro, System Monitor). Nothing is created unless you press it. Weather shows "Set a location" until you choose a city under **Idle display** in the widget settings.
 
 ## Instability warning
 
