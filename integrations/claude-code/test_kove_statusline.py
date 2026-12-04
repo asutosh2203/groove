@@ -304,7 +304,7 @@ class HookUsageTest(unittest.TestCase):
     def test_the_hook_forwards_the_windows_and_nothing_else_new(self):
         msg = self.run_hook(self.payload())
         self.assertEqual(msg["usage"], {"fiveHour": {"pct": 42, "resetsAt": 4102444800}})  # the malformed window is absent
-        self.assertNotIn("transcript_path", msg)
+        self.assertEqual(msg["transcript_path"], "/secret/t.jsonl")  # the path only, for the interrupt check (D-79)
         self.assertNotIn("rate_limits", msg)
 
     def test_a_payload_without_rate_limits_adds_nothing(self):

@@ -4,6 +4,8 @@ All notable user-facing changes should be documented here.
 
 ## Unreleased
 
+- **Claude Code sessions no longer stick on "working" or "Needs your OK"** (D-79): pressing Esc or Ctrl-C, closing the session's window or a late event after a turn ended now clears the tile within about 25 seconds; a permission request no longer turns back into "working" after a few seconds; and the tile stays working while a background subagent runs. To notice an interrupt, the helper reads the last entry of the session's transcript (nothing is kept). **To get it:** the helper is not part of the widget package, so from an up-to-date clone run `./integrations/claude-code/install.sh` (your hooks in `~/.claude/settings.json` do not change), then end the running helper with `pkill -f kove_daemon.py`; your next prompt starts the new one.
+
 ## 0.4.1-alpha
 
 Fixes and the notifications card since 0.4.0-alpha.

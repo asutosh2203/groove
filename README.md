@@ -98,7 +98,7 @@ Kove can show your [Claude Code](https://claude.com/claude-code) sessions in the
 - **Done:** a short summary of Claude's last message, then it fades.
 - **Click to jump back:** clicking a tile or notification raises the window the session runs in. If that window can't be identified (for example inside tmux), nothing is clickable rather than guessed.
 - **Claude Code widget (opt-in):** plan usage (or an estimated spend on an API key) and recent sessions, fed by an optional status-line helper that chains your own status line.
-- **Privacy:** commands, file names, task lists and messages are held in memory only, never stored or logged. Logs carry error types only. If you enable the status-line helper, the widget keeps the last plan-usage percentages and reset times in the widget settings. Nothing runs while no session is active. Details: [integrations/claude-code/README.md](integrations/claude-code/README.md).
+- **Privacy:** commands, file names, task lists and messages are held in memory only, never stored or logged. Logs carry error types only. To notice that you interrupted Claude, the helper reads the last entry of the session's transcript while it is quiet; nothing from it is kept. If you enable the status-line helper, the widget keeps the last plan-usage percentages and reset times in the widget settings. Nothing runs while no session is active. Details: [integrations/claude-code/README.md](integrations/claude-code/README.md).
 
 It is optional and lives in the repository, not in the widget package. **Setup in 4 steps:**
 

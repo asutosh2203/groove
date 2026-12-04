@@ -71,9 +71,28 @@ Found while moving code in Q2; behaviour was kept during the moves, then fixed o
    Control Center's critical marker no longer compares urgency numbers either, and a test guards against any such comparison.
    Confirmed by Asutosh in daily use on 26 Nov 2026.
 
+## Next: 0.5.0
+Theme (chosen 1 Dec 2026): polish and first impression, plus look and feel. 0.5.0 is P2, P3, the two widgets and the reply
+confirmation, with L1 research alongside. Each item is its own story.
+- **P1, bug batch 2: done**, shipped in 0.4.1-alpha (D-78).
+- **P2, Claude Code sessions stuck on "working": in progress** (D-79; the [P2 backlog bullet](#backlog)).
+- **P3, first-run check:** a fresh Kove instance on a temporary throwaway panel, with a backup and Asutosh present; includes
+  what a new Pill user sees.
+- **Devices widget:** battery of the phone (KDE Connect), Bluetooth devices, mouse and keyboard, and this computer (no laptop
+  to test: ships marked untested); a click opens the matching settings; low battery is colour only, with an optional
+  per-widget pop-in below 20 % (off by default); the 1x1 shows the lowest battery. Testable here: a KDE Connect phone,
+  Bluetooth headphones, a wireless mouse and keyboard.
+- **Quick timer widget:** three editable presets (default 5, 10, 25 min), one tap starts; at the end it behaves like Pomodoro
+  (pop-in, ended state, no extra sound); while running it ranks on the closed island like a Pomodoro focus.
+- **Reply confirmation:** the Send icon becomes a green tick (handed to the app, never "delivered"), or a red cross only if a
+  real failure signal exists (investigate first, otherwise tick only); the card stays open about a second to show it.
+- **L1, frosted-glass spike** (D-23): research first, time-boxed. First question: is there any QML-only way to get blur, since
+  a store widget cannot ship a compiled helper (likely, unverified).
+- Waiting, not scheduled: more third-party apps in the Live page (first store feedback; the generic activity protocol idea).
+
 ## Next
-1. **Frosted-glass spike** (D-23): time-boxed prototype of real KWin blur with a shape-matched region.
-   - A small native C++ helper could provide both blur-behind (`KWindowEffects`) and input-region trimming (`QWindow::setMask`, which would remove the click-swallowing reply strip, D-43).
+1. **Frosted-glass spike** (D-23, now L1 above): time-boxed prototype of real KWin blur with a shape-matched region.
+   - A store widget cannot ship a compiled helper (likely, unverified). Outside the store, a small native C++ helper could provide both blur-behind (`KWindowEffects`) and input-region trimming (`QWindow::setMask`, which would remove the click-swallowing reply strip, D-43).
 2. **What is left of the quality work:** (the widget contract is built, D-54, and the token pass is done, T1 in the Done table)
    - Lint warnings: the per-file baseline (`.github/qmllint-baseline.txt`) sums to 454, almost all in the Control Center
      tiles and a few views (a local qmllint currently counts 478, see `docs/CI.md`); move their translated text into
@@ -196,7 +215,7 @@ context-aware presets and how third-party widgets would be isolated.
 - KDE Connect via its native QML module
 - File shelf, system HUD, Bluetooth/USB events
 
-- **Claude Code sessions can show "working" until `IDLE_TIMEOUT` (600 s) when no Stop event arrives (unverified).** Seen with a planner session fed by cross-session messages: the aggregator kept it as working, with no pids, for minutes after its last turn. Probably also after a user interrupt (Esc or Ctrl-C), since the Stop hook does not run on an interrupt (to verify). Idea: treat the `idle_prompt` notification, which Kove ignores today, as "no longer working", and/or drop a session that has no pids sooner.
+- **P2 (in progress, D-79): Claude Code sessions stuck on "working".** Confirmed causes: a late event after Stop recreating the session; no hook on Esc or Ctrl-C; the `permission_prompt` notification flipping a waiting session to working. Fixed in the helper; checked live with the installed helper on 5 Dec (Esc while thinking and on a permission dialog both cleared).
 
 ### Ideas, not committed
 - **A generic Live Activity D-Bus API for any script or app (generalising the agents protocol). Maybe, undecided: we decide whether and how when it comes up; wait for the commenter's reply on which apps.** First store feedback (an 8/10 rating, 2026-12-01) asked for more third-party app support in the Live page, which reads as "integrations like Claude Code, but not only agentic apps". Idea: generalise the Agents1 protocol (D-57; `io.github.asutosh2203.Kove.Agents`, versioned JSON, kind "agent") into a generic activity (title, subtitle, progress, state, icon, click target) that any app or script can post, instead of one helper per app. Today another agent CLI can already use Agents1 with no Kove change (`integrations/claude-code/README.md`); non-agent activities need a new shape. Open questions: audience (ours only, or a documented stable contract for other developers), trust and bounds (any local app can post: D-71 text bounding, tile cap, rate limit, owner check), where it sits in the priority ladder (D-38, D-64), click behaviour, and overlap with third-party widget isolation (D-25, `docs/WIDGET-ARCHITECTURE.md`). Cheap first step, docs only: document that other agent CLIs can use Agents1.

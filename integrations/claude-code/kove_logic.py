@@ -3,6 +3,9 @@ import os
 import re
 
 IDLE_TIMEOUT = 600  # seconds of silence before a crashed session is dropped
+CHECK_EVERY = 15  # D-79: how often a live session is checked for a dead process or an interrupt, while any is live
+QUIET = 10  # a session's transcript is looked at only after this many seconds without a hook event
+INTERRUPT_MARKERS = ("[Request interrupted by user]", "[Request interrupted by user for tool use]")
 DONE_LINGER = 10  # a finished session stays in the snapshot this long, then Kove fades it
 PROTOCOL = 1
 MAX_METRICS = 64  # sessions whose status-line numbers are remembered, the oldest dropped first
@@ -131,6 +134,33 @@ def parse_sleep(command):
     return round(total, 3) if 0 < count <= MAX_LOOP and total > 0 else None
 
 
+def interrupt_time(tail):
+    """Bytes from the end of a transcript -> when the user interrupted, if that is the last conversation entry, else None.
+    Bookkeeping entries follow the marker and are skipped. The format is undocumented: anything unknown is None (D-79)."""
+    import json
+    from datetime import datetime
+    for line in reversed(tail.split(b"\n")):
+        if not line.strip():
+            continue
+        try:
+            e = json.loads(line)
+            if e.get("type") not in ("user", "assistant") or e.get("isSidechain"):
+                continue
+            c = e["message"]["content"]
+            if e["type"] != "user" or len(c) != 1 or c[0].get("text") not in INTERRUPT_MARKERS:
+                return None
+            return datetime.fromisoformat(e["timestamp"].replace("Z", "+00:00")).timestamp()
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return None
+    return None
+
+
+def may_create(ev):
+    """Only these may create a session: a late event after Stop must not bring one back as "working" (D-79)."""
+    kind = ev.get("hook_event_name")
+    return kind in ("UserPromptSubmit", "PermissionRequest", "Notification") or (kind == "PreToolUse" and not ev.get("agent_id"))
+
+
 def done_ping(elapsed, min_seconds):
     return elapsed >= min_seconds
 
@@ -141,6 +171,7 @@ class Session:
     def __init__(self, sid, cwd, now, done_min=30):
         self.sid, self.project, self.done_min = sid, project_name(cwd), done_min
         self.pids, self.scope_app = [], ""
+        self.transcript, self.owner = "", None  # owner: the Claude process (pid, start time), verified alive once
         self._reset(now)
 
     def _reset(self, now):
@@ -148,7 +179,7 @@ class Session:
         self.started = self.updated = now
         self.tasks = {}
         self.action = self.target = self.waiting_cmd = self.waiting_action = self.last_message = ""
-        self.done_until = None
+        self.done_until, self.background = None, False  # background: Stop seen, subagents still running
         self.running, self.subagents = {}, {}  # tool_use_id -> (start, countdown total or None); agent_id -> type
 
     def expires_at(self):
@@ -184,8 +215,10 @@ class Session:
         if kind == "UserPromptSubmit":
             self._reset(now)
             return []
-        if self.state == "done":  # stragglers between Stop and the linger's end change nothing
-            return []
+        if self.state == "done":  # stragglers between Stop and the linger's end change nothing; a request for the user does
+            if kind not in ("PermissionRequest", "Notification"):
+                return []
+            self.state, self.done_until = "working", None
         self.updated = now
         if self.state == "waiting":  # any event after a prompt means it was answered
             self.state, self.waiting_cmd, self.waiting_action = "working", "", ""
@@ -197,7 +230,8 @@ class Session:
             while len(self.subagents) > MAX_TRACKED:
                 del self.subagents[next(iter(self.subagents))]
         elif kind == "SubagentStop":
-            self.subagents.pop(ev.get("agent_id"), None)
+            if self.subagents.pop(ev.get("agent_id"), None) is not None and self.background and not self.subagents:
+                self.state, self.done_until = "done", now + DONE_LINGER
         tool, ti = ev.get("tool_name"), ev.get("tool_input") if isinstance(ev.get("tool_input"), dict) else {}
         if kind == "PermissionRequest":
             self.state, self.waiting_cmd = "waiting", waiting_command(tool, ti)
@@ -218,8 +252,11 @@ class Session:
         elif kind == "TaskCompleted" and str(ev.get("task_id")) in self.tasks:
             self.tasks[str(ev.get("task_id"))]["status"] = "completed"
         elif kind == "Stop":
-            self.state, self.done_until = "done", now + DONE_LINGER
-            self.running, self.subagents = {}, {}
+            self.running = {}
+            # only a tracked subagent can end the wait; IDLE_TIMEOUT still drops one that never reports
+            self.background = bool(_number(ev.get("bg_subagents")) and self.subagents)
+            if not self.background:
+                self.state, self.done_until, self.subagents = "done", now + DONE_LINGER, {}
             self.last_message = first_sentence(ev.get("last_assistant_message"))
             if done_ping(now - self.started, self.done_min) and self.last_message:
                 return [{"op": "notify", "urgent": False, "summary": self.project + " · " + self.last_message, "body": "", "sid": self.sid}]
@@ -243,7 +280,9 @@ class Session:
 class Hub:
     """All sessions of this user. handle() returns notification actions; snapshot() is what Kove reads."""
 
-    def __init__(self, done_min=30):
+    def __init__(self, done_min=30, started_at=None, interrupted_at=None):
+        """The two probes are the daemon's I/O: pid -> process start time or None; transcript path -> interrupt time or None."""
+        self.started_at, self.interrupted_at, self.next_check = started_at, interrupted_at, None
         self.sessions, self.done_min, self.empty_since = {}, done_min, None
         self.metrics, self.usage = {}, {}  # sid -> status-line numbers; account-wide limit windows (D-60)
 
@@ -279,22 +318,47 @@ class Hub:
             return self._status(ev, now)
         if not sid or kind == "SessionStart":  # a session only exists once it does something
             return []
-        if kind == "Notification" and ev.get("notification_type") == "idle_prompt":
-            return []  # "waiting for your input" after a pause: not a request, and it must not create or answer one
+        if kind == "Notification" and ev.get("notification_type") != "elicitation_dialog":
+            return []  # idle_prompt, permission_prompt (6 s after the request) and the rest neither create nor answer one
         if kind == "SessionEnd":
             self.sessions.pop(sid, None)
             self.metrics.pop(sid, None)
             return []
         s = self.sessions.get(sid)
         if s is None:
+            if not may_create(ev):
+                return []
             s = self.sessions[sid] = Session(sid, ev.get("cwd"), now, self.done_min)
         if ev.get("pids") and not s.pids:
             s.pids, s.scope_app = [int(p) for p in ev["pids"]][:32], scope_app_id(ev.get("scope", ""))
+        if isinstance(ev.get("transcript_path"), str):
+            s.transcript = ev["transcript_path"]
+        owner = ev.get("owner")
+        if self.started_at and isinstance(owner, list) and len(owner) == 2:
+            # a pid from another namespace (a sandbox or container) does not match, so it is never judged
+            if self.started_at(int(owner[0])) == owner[1]:
+                s.owner = (int(owner[0]), owner[1])
         return s.handle(ev, now)
+
+    def _checkable(self):
+        return [(k, s) for k, s in self.sessions.items() if s.state != "done"
+                and ((s.owner and self.started_at) or (s.transcript and self.interrupted_at))]
+
+    def _gone(self, s, now):
+        """The process died, or the user interrupted after the last event (an older marker belongs to an earlier turn)."""
+        if s.owner and self.started_at and self.started_at(s.owner[0]) != s.owner[1]:
+            return True
+        if not (s.transcript and self.interrupted_at) or now - s.updated < QUIET:
+            return False
+        at = self.interrupted_at(s.transcript)
+        return at is not None and at > s.updated
 
     def tick(self, now):
         """Drops expired sessions. -> True when the snapshot changed."""
         gone = [k for k, s in self.sessions.items() if s.expired(now)]
+        if self.next_check is not None and now >= self.next_check:
+            self.next_check = None
+            gone += [k for k, s in self._checkable() if k not in gone and self._gone(s, now)]
         for k in gone:
             del self.sessions[k]
         spent = [k for k, w in self.usage.items() if w["resetsAt"] <= now]
@@ -308,6 +372,9 @@ class Hub:
             self.empty_since = None
             due = [d for d in (s.expires_at() for s in self.sessions.values()) if d is not None]
             due += [w["resetsAt"] for w in self.usage.values()]
+            if self._checkable():  # absolute, so a busy neighbour's events cannot push a quiet session's check away
+                self.next_check = self.next_check or now + CHECK_EVERY
+                due.append(self.next_check)
             return min(due) if due else None
         if self.empty_since is None:
             self.empty_since = now
