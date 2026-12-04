@@ -35,10 +35,11 @@ The first public release (0.4.0-alpha) is out and the feature freeze (D-70) was 
    kpackagetool6 --type Plasma/Applet --appstream-metainfo .
    ```
 
-5. Reinstall locally:
+5. Reinstall locally from the built package (`--upgrade .` would copy the whole repository into the plasmoids folder).
+   Back up the installed widget first:
 
    ```bash
-   kpackagetool6 --type Plasma/Applet --upgrade .
+   kpackagetool6 --type Plasma/Applet --upgrade kove-*.plasmoid
    ```
 
 6. Clear the QML cache and restart Plasma:
