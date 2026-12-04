@@ -11,7 +11,7 @@ body:
     attributes:
       label: Kove version
       description: Shown in the widget settings, About page (or the release you installed).
-      placeholder: "0.4.0-alpha"
+      placeholder: "0.4.1-alpha"
     validations:
       required: true
   - type: input

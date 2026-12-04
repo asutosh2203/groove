@@ -12,7 +12,7 @@ The first public release (0.4.0-alpha) is out and the feature freeze (D-70) was 
 - The About-page icon check (needs Plasma 6.7 or newer; the Widget Explorer shows it on 6.8.3).
 - State in the release notes anything in the "Not measured" list of `docs/PERFORMANCE.md` that is still unmeasured.
 
-1. Bump `KPlugin.Version` in `metadata.json`.
+1. Bump `KPlugin.Version` in `metadata.json`, and the version placeholder in `.github/ISSUE_TEMPLATE/bug_report.yml`.
 2. Move the `CHANGELOG.md` "Unreleased" entries into a section for that version.
 3. Run the automated checks (the same ones CI runs, see `docs/CI.md`; the pull request must pass **Checks (pinned Arch
    container)** before it can merge into `main`):
@@ -39,6 +39,7 @@ The first public release (0.4.0-alpha) is out and the feature freeze (D-70) was 
    Back up the installed widget first:
 
    ```bash
+   cp -a ~/.local/share/plasma/plasmoids/io.github.asutosh2203.kove ~/kove-backup-$(date +%Y%m%d-%H%M%S)
    kpackagetool6 --type Plasma/Applet --upgrade kove-*.plasmoid
    ```
 
