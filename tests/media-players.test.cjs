@@ -88,6 +88,10 @@ test('a browser with no metadata comes last (the old penalty), even when it star
     assert.equal(idx([bare]), 0); // but it is shown when nothing else is
     assert.equal(M.isBrowserish(player({ desktopEntry: 'vivaldi-stable' })), true);
     assert.equal(M.isBrowserish(player({ identity: 'Spotify' })), false);
+    for (const [identity, desktopEntry] of [['Microsoft Edge', 'microsoft-edge'], ['Opera', 'opera'], ['Zen Browser', 'zen'], ['Zen', 'app.zen_browser.zen'], ['Brave', 'brave-browser'], ['Brave', ''], ['Google Chrome', 'google-chrome'], ['Firefox', 'org.mozilla.firefox'], ['Chromium', 'chromium']])
+        assert.equal(M.isBrowserish(player({ identity, desktopEntry })), true, identity + ' ' + desktopEntry);
+    for (const identity of ['Knowledge Player', 'Operator', 'Rhythmbox', 'Elisa'])
+        assert.equal(M.isBrowserish(player({ identity })), false, identity);
 });
 
 // --- the scenarios ---------------------------------------------------------------------------------------------------------

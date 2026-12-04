@@ -60,7 +60,7 @@ Kove is English only for now. More languages are upcoming; the widget manifests'
 ## Features
 
 **The island**
-- Two looks sharing one engine, chosen under **Appearance** in the widget settings: **Dynamic Notch** (flush with the top edge; Kove makes the panel non-floating) and **Dynamic Pill** (a floating capsule). Switching restores the panel's original floating and thickness settings.
+- Two looks sharing one engine, chosen under **Appearance** in the widget settings: **Dynamic Notch** (flush with the top edge; Kove makes the panel non-floating) and **Dynamic Pill** (a floating capsule). Switching restores the panel's original floating and thickness settings. For Pill, set the panel's **Floating** option to **Panel and applets** in Plasma's panel edit mode, otherwise a fresh install can sit flush against the top edge.
 - **Time format** (widget settings): System default, 12-hour or 24-hour, applied to the idle face, notification times and the Clock, World Clock, Weather, Pomodoro and Claude Code widgets (a widget's own explicit time format still wins).
 - Idle shows the time and weather (Open-Meteo, a city you search for yourself, Celsius or Fahrenheit). Clicking the time opens your calendar app (configurable), clicking the weather opens the forecast.
 - Activities replace the idle face by priority: critical notifications, keyboard-layout announcements, normal notifications, jobs, then media. Each provider can be switched off in the settings. Low-urgency notifications are not treated as activities and only appear in the Control Center list.

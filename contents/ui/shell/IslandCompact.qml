@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import ".."
 import "../weather"
 import "../controlcenter/Tokens.js" as T
+import "../logic/WheelStep.js" as WheelStep
 
 Item {
     id: island
@@ -36,12 +37,21 @@ Item {
             island.app.cancelClick();
             island.app.toggleControlCenter();
         }
-        onWheel: (wheel) => {
+        property var wheelState: WheelStep.fresh()
+
+        function step(up) {
             if (island.app.media.player && island.app.media.player.changeVolume)
-                island.app.media.player.changeVolume(wheel.angleDelta.y > 0 ? 0.04 : -0.04, true);
+                island.app.media.player.changeVolume(up ? 0.04 : -0.04, true);
             else
-                island.app.system.adjustVolume(wheel.angleDelta.y > 0);
+                island.app.system.adjustVolume(up);
         }
+
+        // The repeat loop lives in WheelStep: qmllint 6.12.0 (CI) silently stops analysing this file with it here.
+        function scroll(dy) {
+            mouseArea.wheelState = WheelStep.run(mouseArea.wheelState, dy, Date.now(), mouseArea.step);
+        }
+
+        onWheel: wheel => mouseArea.scroll(wheel.angleDelta.y)
     }
 
     NotchShape {

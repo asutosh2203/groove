@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import "logic/Geocoding.js" as Geocoding
+import "services"
 
 KCM.SimpleKCM {
     id: configPage
@@ -21,6 +22,7 @@ KCM.SimpleKCM {
 
     // Open-Meteo geocoding: the user searches and explicitly picks a result (no GPS/IP guessing).
     function searchLocation(query) {
+        locationWatchdog.release(true);
         if (!Geocoding.validQuery(query)) {
             locationStatus = i18n("Type at least two characters.");
             return ;
@@ -28,10 +30,11 @@ KCM.SimpleKCM {
         locationStatus = i18n("Searching…");
         locationResults = [];
         const request = new XMLHttpRequest();
-        request.timeout = 15000;
         request.onreadystatechange = () => {
-            if (request.readyState !== XMLHttpRequest.DONE)
+            // Only the watched request may answer: an aborted one also reaches DONE (D-78).
+            if (request.readyState !== XMLHttpRequest.DONE || locationWatchdog.request !== request)
                 return ;
+            locationWatchdog.release(false);
             const rows = request.status === 200 ? Geocoding.parse(request.responseText) : null;
             if (rows === null) {
                 locationStatus = i18n("Search failed. Check your connection and try again.");
@@ -40,10 +43,15 @@ KCM.SimpleKCM {
             locationResults = rows;
             locationStatus = rows.length === 0 ? i18n("No matching places found.") : i18np("%1 match. Choose one below.", "%1 matches. Choose one below.", rows.length);
         };
-        request.ontimeout = () => { locationStatus = i18n("Search timed out."); };
-        request.onerror = () => { locationStatus = i18n("Search failed. Check your connection and try again."); };
         request.open("GET", Geocoding.url(query, Qt.locale().name));
+        locationWatchdog.watch(request);
         request.send();
+    }
+
+    RequestWatchdog {
+        id: locationWatchdog
+
+        onTimedOut: configPage.locationStatus = i18n("Search timed out.")
     }
     property alias cfg_mediaActivityEnabled: mediaActivityEnabled.checked
     property alias cfg_notificationActivityEnabled: notificationActivityEnabled.checked
