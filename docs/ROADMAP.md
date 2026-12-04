@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 1 December 2026 (v0.4.0-alpha is released and listed on the KDE Store; the feature freeze, D-70, was lifted that day). Decisions referenced as D-xx live in [DECISIONS.md](DECISIONS.md).
+Last updated: 4 December 2026 (v0.4.0-alpha was released and listed on the KDE Store on 1 Dec, when the feature freeze, D-70, was lifted; 0.4.1-alpha, with D-76 to D-78, is being released). Decisions referenced as D-xx live in [DECISIONS.md](DECISIONS.md).
 
 ## Done
 | Milestone | Scope | Commit |
