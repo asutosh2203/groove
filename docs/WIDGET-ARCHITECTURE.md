@@ -1,7 +1,7 @@
 # Widget architecture
 
 Status: the deck, the host, the registry, presets, the preset editor and the built-in widgets (clock, world clock, weather,
-pomodoro, system monitor, Claude Code) are built (D1 to D4, L1 to L3).
+pomodoro, quick timer, system monitor, Claude Code) are built (D1 to D4, L1 to L3).
 Everything is **decided** unless marked **proposed** (a draft for review). Decisions cite their entry (D-xx,
 principles in `DECISIONS.md`). The plan lives in `ROADMAP.md`.
 
@@ -188,10 +188,11 @@ Built-in widgets first; third-party extensions only after this contract is stabl
 | `world-clock` | Info | 2x1 | clock | Three zones (D-55) |
 | `weather` | Info | 1x1, 2x1, 4x1 | weather | Left block, days, hours (D-55) |
 | `pomodoro` | Info | 1x1, 2x1, 4x1 | timer | Focus and break timer, round dots, optional Do Not Disturb during focus (D-64) |
+| `quick-timer` | Info | 1x1, 2x1, 4x1 | timer | Three preset timers, one tap starts (D-80) |
 | `system-monitor` | Info | 1x1, 2x1, 4x1 | sysmon | Live CPU, GPU, RAM, temperature, network and disk stats with a two-minute sparkline, optional hot alerts (D-65) |
 | `claude-code` | Dev | 1x1, 2x1 | agents | Plan usage or spend, attention, resting; the 2x1 lists live and recent sessions (D-60) |
 
-`timer` is the host's handle on `TimerService`: one timer per placement, looked up by the placement's `pid` (the view's `pid`
+`timer` is the host's handle on `TimerService`: one timer per placement (Pomodoro or Quick Timer, D-80), looked up by the placement's `pid` (the view's `pid`
 property), in memory only. A placement's `pid` is a stable id assigned by the presets (format 2); reordering or editing keeps it
 and a duplicate gets a fresh one.
 
