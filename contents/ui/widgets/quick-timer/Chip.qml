@@ -18,7 +18,7 @@ Rectangle {
 
     implicitHeight: T.quickChipHeight
     radius: chip.sub.length > 0 ? T.radiusInner : height / 2
-    color: area.containsMouse ? T.borderStrong : T.chip
+    color: hover.hovered ? T.borderStrong : T.chip
     border.width: 1
     border.color: chip.activeFocus ? T.focusRing : T.border
     activeFocusOnTab: true
@@ -69,11 +69,13 @@ Rectangle {
         }
     }
 
-    MouseArea {
-        id: area
+    HoverHandler {
+        id: hover
 
-        anchors.fill: parent
-        hoverEnabled: true
-        onClicked: chip.clicked()
+        cursorShape: Qt.PointingHandCursor
+    }
+
+    TapHandler {
+        onTapped: chip.clicked()
     }
 }

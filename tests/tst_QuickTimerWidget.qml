@@ -7,7 +7,7 @@ import "../contents/ui/widgets/quick-timer" as QuickTimer
 Item {
     id: testRoot
 
-    width: 420
+    width: 700
     height: 240
 
     QtObject {
@@ -179,6 +179,7 @@ Item {
             mouseClick(named(v, "preset1"));
             const endsAt = timerHub.timers["q"].state.endsAt;
             v.settings = { "preset1": 90, "preset2": 10, "preset3": 25 };
+            wait(50);
             compare(timerHub.timers["q"].state.endsAt, endsAt);
             compare(timerHub.info("q").focusMinutes, 5);
             mouseClick(named(v, "preset3"));
@@ -212,6 +213,21 @@ Item {
             finish("q");
             compare(v.heading4, "Time's up");
             compare(v.timeLeft, "");
+        }
+
+        function test_a_chip_lights_on_hover_only_and_still_taps() {
+            const v = createTemporaryObject(view1, testRoot);
+            waitForRendering(v);
+            const chip = named(v, "preset1");
+            const idle = String(chip.color);
+            mouseMove(testRoot, 600, 200);
+            mouseMove(chip, chip.width / 2, chip.height / 2);
+            mouseMove(chip, chip.width / 2 + 1, chip.height / 2);
+            tryVerify(() => String(chip.color) !== idle);
+            mouseMove(testRoot, 400, 200);
+            tryVerify(() => String(chip.color) === idle);
+            mouseClick(chip);
+            compare(timerHub.info("q").focusMinutes, 5);
         }
 
         function test_two_placements_are_two_timers_and_a_running_one_leads_a_finished_one() {
