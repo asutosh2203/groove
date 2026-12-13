@@ -490,7 +490,31 @@ QtObject {
 
     // The closed capsule: "Focus · 24 min" (never seconds, D-64), or what a timer waiting for play says.
     function pomodoroCapsule(c, plain) {
-        return c.kind === "ended" ? i18n("Start next") : i18n("%1 · %2 min", pomodoroPhase(c.kind, plain), c.minutes);
+        return c.kind === "ended" ? (c.quick ? quickTimesUp : i18n("Start next")) : i18n("%1 · %2 min", pomodoroPhase(c.kind, plain), c.minutes);
+    }
+
+    // Quick Timer (D-80).
+    readonly property string quickTimesUp: i18n("Time's up")
+    readonly property string quickTap: i18n("Tap to start")
+    readonly property string quickMinutes: i18n("Minutes")
+    readonly property string quickDismiss: i18n("Dismiss")
+    readonly property string quickRestart: i18n("Restart")
+    readonly property string quickPaused: i18n("Paused")
+
+    function quickStart(length) {
+        return i18n("Start %1", length);
+    }
+
+    function quickEnds(time) {
+        return i18n("ends %1", time);
+    }
+
+    function quickLeft(time) {
+        return i18n("%1 left", time);
+    }
+
+    function quickOfEnds(minutes, time) {
+        return i18n("of %1 min · ends %2", minutes, time);
     }
 
     // The phase-end notification (PomodoroEngine.alert).
@@ -582,7 +606,7 @@ QtObject {
         case "deck":
             return i18n("The capsule under the island moves between pages. Press and drag across it to scrub. Double-click the island to jump to the Control Center.");
         case "customize":
-            return i18n("Click the pencil in the Control Center to add widgets: clocks, weather, Pomodoro, System Monitor, and Claude Code. Arrange up to three pages of your own.");
+            return i18n("Click the pencil in the Control Center to add widgets: clocks, weather, Pomodoro, timers, System Monitor, and Claude Code. Arrange up to three pages of your own.");
         case "gestures":
             return i18n("Scroll on the island for volume. Middle-click plays or pauses music. Set your weather city in the widget settings. Claude Code sessions need an optional helper from the Kove repository.");
         default:

@@ -1,0 +1,17 @@
+{
+  "contract": 1,
+  "id": "quick-timer",
+  "name": { "en": "Quick Timer" },
+  "description": { "en": "Three preset timers that start with one tap" },
+  "icon": ["player-time-symbolic", "chronometer-symbolic", "clock-symbolic"],
+  "spans": ["1x1", "2x1", "4x1"],
+  "defaultSpan": "1x1",
+  "category": "Info",
+  "version": 1,
+  "services": ["timer", "clock"],
+  "settings": [
+    { "key": "preset1", "type": "number", "label": { "en": "Preset 1" }, "unit": { "en": "min" }, "default": 5, "min": 1, "max": 180, "step": 1 },
+    { "key": "preset2", "type": "number", "label": { "en": "Preset 2" }, "unit": { "en": "min" }, "default": 10, "min": 1, "max": 180, "step": 1 },
+    { "key": "preset3", "type": "number", "label": { "en": "Preset 3" }, "unit": { "en": "min" }, "default": 25, "min": 1, "max": 180, "step": 1 }
+  ]
+}
