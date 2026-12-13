@@ -114,7 +114,8 @@ Item {
         anchors.topMargin: T.widgetPadding - 6
         anchors.rightMargin: T.widgetPadding - 6 + T.widgetButton
         visible: block.base.paused
-        iconName: "view-refresh"
+        iconName: "media-playback-stop"
+        themeNames: T.timerStopIcons
         tooltipText: block.base.s.pomodoroReset
         onClicked: block.base.hub.reset(block.base.pid)
     }

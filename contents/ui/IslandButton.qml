@@ -1,4 +1,7 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import "controlcenter" as CC
 import "controlcenter/Tokens.js" as T
 
 Item {
@@ -10,6 +13,8 @@ Item {
     property bool compact: false
     property bool flat: false
     property real glyphSize: 0
+    // A theme icon chain (D-26) drawn instead of the painted glyph; empty keeps the painted one.
+    property var themeNames: []
     // Colour fade in ms on hover and press; 0 (the default) changes instantly.
     property int fadeMs: 0
     // Optional styling hooks. Defaults reproduce the original appearance, so
@@ -90,6 +95,7 @@ Item {
         }
 
         anchors.centerIn: parent
+        visible: control.themeNames.length === 0
         // Pressed icons turn muted.
         opacity: mouse.pressed ? 0.5 : 1
         width: control.glyphSize > 0 ? control.glyphSize : control.compact ? (control.emphasized ? 15 : 14) : (control.emphasized ? 20 : 17)
@@ -374,6 +380,18 @@ Item {
             ctx.beginPath();
             ctx.arc(w / 2, h / 2, w * 0.24, 0, Math.PI * 2);
             ctx.fill();
+        }
+    }
+
+    Loader {
+        anchors.centerIn: parent
+        width: glyph.width
+        height: glyph.height
+        opacity: glyph.opacity
+        active: control.themeNames.length > 0
+
+        sourceComponent: CC.ThemeGlyph {
+            names: control.themeNames
         }
     }
 
