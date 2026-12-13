@@ -36,13 +36,13 @@ Item {
     readonly property bool anyRunning: hub.revision >= 0 && Object.keys(hub.timers).some(pid => hub.timers[pid].state.status === "running")
     // The one the closed capsule and the Live glyph speak for.
     readonly property var lead: hub.revision >= 0 ? Engine.lead(hub.entries()) : null
-    readonly property var capsule: hub.lead ? Engine.capsule(hub.lead.state, hub.timers[hub.lead.pid].cfg, hub.nowMs) : null
+    readonly property var capsule: hub.lead ? Engine.leadCapsule(hub.entries(), hub.nowMs) : null
     readonly property bool active: hub.capsule !== null
     // Live items ({ pid, status }): every timer that has started, waiting ones first.({ pid, status }).
     readonly property var liveTimers: hub.revision >= 0 ? Engine.order(hub.entries()).filter(t => t.state.status !== "ready").map(t => ({ "pid": t.pid, "status": t.state.status })) : []
 
     function entries() {
-        return Object.keys(hub.timers).map(pid => ({ "pid": pid, "state": hub.timers[pid].state }));
+        return Object.keys(hub.timers).map(pid => ({ "pid": pid, "state": hub.timers[pid].state, "cfg": hub.timers[pid].cfg }));
     }
 
     function has(pid) {
@@ -72,6 +72,17 @@ Item {
         hub.revision++;
         if (dndChanged)
             hub.reconcile(null);
+    }
+
+    // A quick timer's preset tap (D-80): starts that length now, replacing whatever this placement was doing.
+    function start(pid, minutes) {
+        const cfg = Engine.quick(minutes);
+        if (!hub.timers[pid])
+            hub.timers[pid] = { "cfg": cfg, "next": cfg, "state": Engine.initial(0) };
+        hub.change(pid, entry => {
+            entry.cfg = entry.next = cfg;
+            return Engine.play(Engine.initial(0), cfg, Date.now());
+        });
     }
 
     function info(pid) {

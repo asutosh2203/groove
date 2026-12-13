@@ -32,6 +32,11 @@ function phases(cfg) {
     return out;
 }
 
+// A quick timer (D-80): one phase of `minutes`, never any Do Not Disturb.
+function quick(minutes) {
+    return { "focus": minutes, "brk": 0, "rounds": 1, "longBreak": 0, "dnd": false, "quick": true };
+}
+
 // One phase and nothing else: a plain timer, labelled "Timer" instead of Focus and Break.
 function isPlain(cfg) {
     return phases(cfg).length === 1;
@@ -205,7 +210,7 @@ function capsule(state, cfg, now) {
         return { "tier": phase.kind === "focus" ? "focus" : "break", "dot": false, "minutes": Math.ceil(remainingMs(state, cfg, now) / MIN), "kind": phase.kind };
     }
     if (state.status === "ended")
-        return { "tier": "break", "dot": true, "minutes": 0, "kind": "ended" };
+        return { "tier": "break", "dot": true, "minutes": 0, "kind": "ended", "quick": cfg.quick === true };
     return null;
 }
 
@@ -216,10 +221,17 @@ function order(timers) {
     return timers.slice().sort((a, b) => rank(a) - rank(b) || (a.state.endsAt - b.state.endsAt));
 }
 
-// The one timer the capsule and the Live glyph speak for: the first running one by soonest end, else a waiting one.
+// The one timer the capsule and the Live glyph speak for (D-80): the running one that ends soonest; a finished one only when
+// nothing runs.
 function lead(timers) {
-    const first = order(timers).find(t => t.state.status === "running" || t.state.status === "ended");
-    return first || null;
+    const sorted = order(timers);
+    return sorted.find(t => t.state.status === "running") || sorted.find(t => t.state.status === "ended") || null;
+}
+
+// The lead's capsule, its dot meaning "a timer has finished", whichever one leads. timers: [{ pid, state, cfg }].
+function leadCapsule(timers, now) {
+    const first = lead(timers);
+    return first ? Object.assign(capsule(first.state, first.cfg, now), { "dot": timers.some(t => t.state.status === "ended") }) : null;
 }
 
 // What the notification says when a phase ends (D-64). Returns a description; Strings.qml turns it into the user's language.
@@ -272,6 +284,7 @@ function snapshot(state, cfg, now) {
     return {
         "status": state.status,
         "plain": plain,
+        "quick": cfg.quick === true,
         "kind": state.status === "ready" ? "ready" : state.status === "ended" ? "ended" : phase.kind,
         "endedKind": state.status === "ended" ? phase.kind : "",
         "remainingMs": remainingMs(state, cfg, now),

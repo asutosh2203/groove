@@ -190,7 +190,9 @@ Item {
             hub.toggle("b");
             hub.skip("b");
             compare(hub.liveTimers.map(t => t.pid).join(), "b,a");
-            compare(hub.lead.pid, "b");
+            // D-80: the list keeps the waiting one first, the closed island follows the running one.
+            compare(hub.lead.pid, "a");
+            compare(hub.capsule.dot, true);
         }
     }
 }
