@@ -87,6 +87,10 @@ const easingPulse = 19;       // Easing.InOutSine: a slow, even breath
 
 // Several theme icons used by the modules are full-colour and opaque, so they
 // cannot be tinted monochrome. Map them to symbolic/monochrome equivalents.
+// Timer buttons (D-80): the same stop square resets a Pomodoro and a Quick Timer.
+const timerStopIcons = ["media-playback-stop-symbolic", "media-playback-stop"];
+const timerRestartIcons = ["view-refresh-symbolic", "view-refresh"];
+
 const symbolicIcons = {
     "preferences-system-bluetooth": "network-bluetooth",
     "kdeconnect": "kdeconnect-tray",
@@ -232,6 +236,8 @@ const pomodoroSegmentGap = 2;      // between the 4x1 timeline's segments
 const pomodoroDotInset = 1;        // the light fill sits inside the dot's outline
 const pomodoroDot = 10;            // a round dot in the 2x1
 const pomodoroBar = 6;             // a timeline segment's height in the 4x1
+const quickChipHeight = 28;        // a Quick Timer preset chip (D-80)
+const quickSmallChipWidth = 52;    // its chips under the 4x1 bar
 const widgetButton = 24;           // the Pomodoro play and skip click targets (at least 22)
 const sysmonWindowSec = 120;        // s: the graph's span and the history kept (change this one number to change both)
 const sysmonVisibleTick = 1000;     // ms: sampling while a System Monitor view shows

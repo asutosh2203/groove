@@ -21,7 +21,8 @@ Row {
 
     GlyphButton {
         objectName: "reset"
-        iconName: "view-refresh"
+        iconName: "media-playback-stop"
+        themeNames: T.timerStopIcons
         tooltipText: controls.base.s.pomodoroReset
         enabled: !controls.base.ready
         onClicked: controls.base.hub.reset(controls.base.pid)

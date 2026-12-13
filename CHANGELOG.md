@@ -4,6 +4,9 @@ All notable user-facing changes should be documented here.
 
 ## Unreleased
 
+- **Quick Timer widget** (D-80): three preset lengths (5, 10 and 25 minutes, editable from 1 to 180), one tap starts one. The 4x1 shows when each would end. When it ends the island pops in a notification with a Start button and the timer says "Time's up" until you dismiss or restart it. As with Pomodoro, a plasmashell restart loses running timers, and Do Not Disturb (yours or Pomodoro's) hides the end notification.
+- **Pomodoro reset is a stop square** (D-80), as in the Quick Timer.
+- **The closed island follows a running timer** (D-80): with several timers, the running one that ends soonest is shown, and a dot says another has finished. Before, a finished timer took the place of a running one.
 - **Claude Code sessions no longer stick on "working" or "Needs your OK"** (D-79): pressing Esc or Ctrl-C, closing the session's window or a late event after a turn ended now clears the tile within about 25 seconds; a permission request no longer turns back into "working" after a few seconds; and the tile stays working while a background subagent runs. To notice an interrupt, the helper reads the last entry of the session's transcript (nothing is kept). **To get it:** the helper is not part of the widget package, so from an up-to-date clone run `./integrations/claude-code/install.sh` (your hooks in `~/.claude/settings.json` do not change), then end the running helper with `pkill -f kove_daemon.py`; your next prompt starts the new one.
 
 ## 0.4.1-alpha

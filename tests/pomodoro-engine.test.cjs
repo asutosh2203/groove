@@ -98,12 +98,12 @@ test('capsule: focus above media, break and waiting below it, ready and paused a
     const brk = E.play(E.tick(run, c, 25 * MIN).state, c, 26 * MIN);
     assert.equal(E.capsule(brk, c, 26 * MIN).tier, 'break');
     const ended = E.tick(run, c, 25 * MIN).state;
-    assert.deepEqual(j(E.capsule(ended, c, 26 * MIN)), { tier: 'break', dot: true, minutes: 0, kind: 'ended' });
+    assert.deepEqual(j(E.capsule(ended, c, 26 * MIN)), { tier: 'break', dot: true, minutes: 0, kind: 'ended', quick: false });
     assert.equal(E.capsule(E.initial(), c, 0), null);
     assert.equal(E.capsule(E.pause(run, 5), c, 5), null);
 });
 
-test('several timers: waiting first, then running by soonest end; the lead ignores paused and ready', () => {
+test('several timers: waiting first in the list; the lead is the soonest running one (D-80)', () => {
     const c = cfg();
     const a = E.play(E.initial(), c, 0);
     const b = E.play(E.initial(), c, -5 * MIN);
@@ -111,9 +111,35 @@ test('several timers: waiting first, then running by soonest end; the lead ignor
     const p = E.pause(E.play(E.initial(), c, 0), 1);
     const ts = [{ pid: 'a', state: a }, { pid: 'p', state: p }, { pid: 'b', state: b }, { pid: 'w', state: w }, { pid: 'r', state: E.initial() }];
     assert.deepEqual(E.order(ts).map(t => t.pid), ['w', 'b', 'a', 'p', 'r']);
-    assert.equal(E.lead(ts).pid, 'w');
-    assert.equal(E.lead(ts.filter(t => t.pid !== 'w')).pid, 'b');
+    assert.equal(E.lead(ts).pid, 'b');
+    assert.equal(E.lead(ts.filter(t => t.state.status !== 'running')).pid, 'w');
     assert.equal(E.lead([{ pid: 'p', state: p }]), null);
+});
+
+test('lead capsule: running beats ended, the dot says one has finished, paused alone shows nothing', () => {
+    const c = cfg();
+    const run = E.play(E.initial(), c, 0);
+    const sooner = E.play(E.initial(), E.quick(5), 0);
+    const ended = E.tick(sooner, E.quick(5), 5 * MIN).state;
+    const paused = E.pause(run, MIN);
+    const t = (pid, state, config = c) => ({ pid, state, cfg: config });
+    const mixed = E.leadCapsule([t('e', ended, E.quick(5)), t('r', run)], MIN);
+    assert.deepEqual(j(mixed), { tier: 'focus', dot: true, minutes: 24, kind: 'focus' });
+    const two = E.leadCapsule([t('r', run), t('s', sooner, E.quick(5))], MIN);
+    assert.deepEqual(j(two), { tier: 'focus', dot: false, minutes: 4, kind: 'focus' });
+    assert.deepEqual(j(E.leadCapsule([t('e', ended, E.quick(5)), t('p', paused)], 6 * MIN)), { tier: 'break', dot: true, minutes: 0, kind: 'ended', quick: true });
+    assert.equal(E.leadCapsule([t('p', paused)], MIN), null);
+    assert.equal(E.leadCapsule([], 0), null);
+});
+
+test('quick timer: one phase of the tapped length, no Do Not Disturb, restarts the same length', () => {
+    const c = E.quick(10);
+    assert.deepEqual(kinds(c), ['f10']);
+    assert.equal(c.dnd, false);
+    const ended = E.tick(E.play(E.initial(), c, 0), c, 10 * MIN).state;
+    assert.equal(E.alert(E.phases(c)[0], ended, c).kind, 'timerDone');
+    assert.equal(E.play(ended, c, 11 * MIN).endsAt, 21 * MIN);
+    assert.equal(E.snapshot(ended, c, 11 * MIN).quick, true);
 });
 
 test('alert descriptions', () => {
